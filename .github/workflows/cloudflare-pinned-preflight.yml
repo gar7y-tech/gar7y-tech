@@ -19,12 +19,25 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git diff --exit-code 6df33b5079293a0df0f5ccbb3421104e4e1226a3 -- . ':(exclude).github/workflows/cloudflare-pinned-preflight.yml'
+          git diff --exit-code 6df33b5079293a0df0f5ccbb3421104e4e1226a3 -- . ':(exclude).github/workflows/cloudflare-pinned-preflight.yml' ':(exclude).github/workflows/profile-integrity.yml'
           npm ci
-          npm audit --audit-level=high
           npm run typecheck
           npm run lint
           npm run build
+  security-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.19.0'
+      - name: Reject high or critical dependency vulnerabilities
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm ci
+          npm audit --audit-level=high
   cloudflare-credential:
     runs-on: ubuntu-latest
     timeout-minutes: 5
