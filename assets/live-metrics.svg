@@ -6,7 +6,7 @@
 <text x="40" y="48" fill="#72f4ff" font-family="monospace" font-size="17" letter-spacing="2">PUBLIC GITHUB SIGNAL // LIVE</text>
 <circle cx="1135" cy="43" r="7" fill="#22c55e"/>
 <g font-family="Arial, Helvetica, sans-serif">
-  <text x="42" y="106" fill="#ffffff" font-size="39" font-weight="700">1</text>
+  <text x="42" y="106" fill="#ffffff" font-size="39" font-weight="700">0</text>
   <text x="42" y="134" fill="#94a3b8" font-size="14">PUBLIC REPOS</text>
   <text x="270" y="106" fill="#ffffff" font-size="39" font-weight="700">0</text>
   <text x="270" y="134" fill="#94a3b8" font-size="14">STARS</text>
@@ -14,6 +14,6 @@
   <text x="470" y="134" fill="#94a3b8" font-size="14">FORKS</text>
 </g>
 <text x="42" y="192" fill="#94a3b8" font-family="monospace" font-size="14">LATEST PUBLIC UPDATE</text>
-<text x="42" y="221" fill="#e2e8f0" font-family="monospace" font-size="17">garhy-gpt-oss-cloud • 2026-10-06</text>
+<text x="42" y="221" fill="#e2e8f0" font-family="monospace" font-size="17">n/a • n/a</text>
 <text x="1120" y="222" text-anchor="end" fill="#64748b" font-family="monospace" font-size="12">AUTO-GENERATED</text>
 </svg>
