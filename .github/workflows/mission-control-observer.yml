@@ -39,6 +39,7 @@ jobs:
           set -euo pipefail
           git init .
           git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          gh auth setup-git
           git fetch --depth=1000 origin "${GITHUB_SHA}"
           git checkout -B main FETCH_HEAD
           pending=$(gh pr list --state open --limit 100 --json headRefName,title,author --jq '.[] | select(.title == "chore(monitoring): refresh observed state") | select(.author.login == "app/github-actions" or .author.login == "github-actions[bot]") | .headRefName')
