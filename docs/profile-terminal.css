@@ -1,0 +1,32 @@
+:root{--console-cyan:#57e8ef;--console-red:#ff5574;--console-green:#62e6a3;--console-ink:#06090f;--console-panel:#080e16}
+.console-section{padding-top:56px}
+.console-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:18px}
+.console-heading h2{margin:0 0 9px;color:#eaf2f8;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(17px,2.2vw,23px);letter-spacing:.045em}
+.console-heading p{max-width:680px;margin:0;font-size:13px;line-height:1.7}
+.console-status{display:inline-flex;align-items:center;gap:9px;white-space:nowrap;padding:9px 12px;border:1px solid rgb(98 230 163 / 25%);border-radius:999px;background:rgb(98 230 163 / 6%);color:#a9e9c8;font:700 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em}
+.console-status i{width:7px;height:7px;border-radius:50%;background:var(--console-green);box-shadow:0 0 12px var(--console-green);animation:console-pulse 1.7s ease-in-out infinite}
+.profile-console{position:relative;overflow:hidden;border:1px solid #254650;border-radius:17px;background:radial-gradient(ellipse at 10% 0%,rgb(14 51 60 / 27%),transparent 42%),linear-gradient(145deg,#090f17,#03060b 72%);box-shadow:0 28px 80px rgb(0 0 0 / 35%),inset 0 1px 0 rgb(255 255 255 / 4%)}
+.profile-console:before{position:absolute;z-index:2;inset:0;pointer-events:none;content:"";background:repeating-linear-gradient(0deg,transparent 0 3px,rgb(115 215 225 / 3%) 4px);opacity:.65}
+.profile-console:after{position:absolute;z-index:1;top:-40%;left:0;width:100%;height:30%;pointer-events:none;content:"";background:linear-gradient(180deg,transparent,rgb(76 226 236 / 6%),transparent);animation:console-scan 8s linear infinite}
+.console-topbar{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:15px 19px;border-bottom:1px solid #1b3a43;background:rgb(6 12 19 / 88%)}
+.console-brand{color:var(--console-cyan);font:700 11px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.13em}
+.console-time-label{color:#738997;font:10px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em}
+.console-time-label time{margin-left:9px;color:#d9e8ef;font-weight:700}
+.console-screen{position:relative;z-index:3;min-height:228px;padding:24px 22px 27px;color:#dbe8ed;font:13px/1.9 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.console-context{margin-bottom:12px;color:#7898a6}
+.console-output{display:grid;gap:4px}
+.console-line{display:flex;flex-wrap:wrap;gap:11px;min-height:24px;overflow-wrap:anywhere}
+.console-line .console-prompt{flex:0 0 auto;color:var(--console-red)}
+.console-line .console-text{color:#b9cbd3}
+.console-line.is-result .console-prompt{color:var(--console-cyan)}
+.console-line.is-result .console-text{color:#9bb0bb}
+.console-current{display:flex;min-height:26px;gap:11px;overflow-wrap:anywhere}
+.console-current [data-terminal-prompt]{flex:0 0 auto;color:var(--console-red)}
+.console-current [data-terminal-command]{color:#f0f5f7;white-space:pre-wrap;overflow-wrap:anywhere}
+.console-cursor{align-self:center;width:8px;height:16px;background:var(--console-cyan);box-shadow:0 0 10px rgb(87 232 239 / 60%);animation:console-blink .9s steps(2,start) infinite}
+.terminal-accessible{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@keyframes console-blink{to{visibility:hidden}}
+@keyframes console-pulse{50%{opacity:.35;box-shadow:0 0 3px var(--console-green)}}
+@keyframes console-scan{from{transform:translateY(0)}to{transform:translateY(520%)}}
+@media(max-width:640px){.console-heading{align-items:flex-start;flex-direction:column;gap:14px}.console-screen{min-height:238px;padding:18px 14px;font-size:11px}.console-topbar{align-items:flex-start;flex-direction:column;gap:7px;padding:12px 14px}.console-brand{font-size:10px}.console-context{font-size:10px;overflow-wrap:anywhere}.console-line{gap:7px}}
+@media(prefers-reduced-motion:reduce){.console-status i,.profile-console:after,.console-cursor{animation:none}.console-cursor{opacity:1}}
