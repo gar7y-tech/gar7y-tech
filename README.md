@@ -1,91 +1,100 @@
 <div align="center">
 
-<img src="./assets/command-center.svg" alt="Ahmed El Garhy — GARHY TECH Engineering Profile" width="100%" />
+<img src="./assets/command-center.svg" alt="Ahmed El Garhy — animated GARHY TECH security engineering console" width="100%" />
 
 # Ahmed El Garhy
 
-### Founder @ GARHY TECH · AI Automation & Software Developer
+### Founder @ GARHY TECH · Software & AI Systems Engineer
 
-**AI Agents · Workflow Automation · API Integrations · Full-Stack Development · Cloud · DevOps**
-
-I build AI-powered software, intelligent automation systems, production web applications and end-to-end digital solutions.
+**Security-minded Engineering · Application Security · Cloud & DevSecOps · AI Systems · Automation**
 
 [![Website](https://img.shields.io/badge/GARHY_TECH-garhy.tech-111827?style=for-the-badge)](https://garhy.tech)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Ahmed_El_Garhy-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
-[![Email](https://img.shields.io/badge/Email-founder%40garhy.tech-111827?style=for-the-badge)](mailto:founder@garhy.tech)
+[![Email](https://img.shields.io/badge/Contact-founder%40garhy.tech-111827?style=for-the-badge)](mailto:founder@garhy.tech)
 [![GitHub](https://img.shields.io/badge/GitHub-gar7y--tech-181717?style=for-the-badge&logo=github)](https://github.com/gar7y-tech)
 
-**Egypt · Open to opportunities and relocation across Saudi Arabia, UAE & GCC**
+**Egypt · Building across software, AI, infrastructure and security**
 
 </div>
 
 ---
 
-## What I Build
+> **Think like an adversary. Build like a defender. Verify like an auditor.**
 
-| Focus | What I work on |
+I build software systems where security, reliability and operational clarity are part of the architecture—not an afterthought. My work spans product engineering, AI-enabled workflows, platform infrastructure, API integrations and defensive security practices.
+
+The interface is dark. The engineering is evidence-driven.
+
+## 01 // SECURITY & ENGINEERING
+
+| Domain | Engineering focus |
 |---|---|
-| **AI Automation** | AI-assisted workflows, intelligent process automation, orchestration and business automation |
-| **AI Agents** | Tool-using agents, structured outputs, multi-step execution and human-in-the-loop workflows |
-| **Software Engineering** | Production web applications, architecture, state management, testing and maintainability |
-| **API Integration** | REST APIs, webhooks, third-party services, authentication and system-to-system integrations |
-| **Full-Stack Systems** | Frontend, backend, databases, authentication, deployment and operational workflows |
-| **Cloud & DevOps** | Vercel, Cloudflare, AWS, Docker, GitHub Actions, Linux and deployment automation |
+| **Application Security** | Secure-by-design product development, input validation, session boundaries, access control and security testing |
+| **API & Identity Security** | Authentication and authorization boundaries, least privilege, token hygiene, API contracts and integration controls |
+| **Cloud & Infrastructure** | Cloudflare, AWS, Linux, deployment hardening, configuration discipline and operational visibility |
+| **DevSecOps** | CI/CD guardrails, automated quality gates, dependency awareness, release controls and traceable changes |
+| **AI Systems** | Tool-using agents, workflow orchestration, structured outputs and human-governed execution |
+| **Reliability Engineering** | Observability, health checks, performance measurement, incident readiness and regression testing |
 
----
+Security work is performed within owned or explicitly authorized environments. Public claims stay tied to verifiable implementation; no invented certifications, titles or access claims.
 
-## Technical Surface
+## 02 // TECHNICAL SURFACE
 
-`TypeScript` · `JavaScript` · `React` · `Next.js` · `Node.js` · `Python` · `Supabase` · `PostgreSQL` · `REST APIs` · `Webhooks` · `GitHub Actions` · `Vercel` · `Cloudflare` · `AWS` · `Docker` · `Linux`
+**Languages & runtimes**
 
-### AI-Assisted Engineering
+TypeScript · JavaScript · Python · Node.js
 
-I use modern AI systems as an engineering layer across requirements analysis, architecture, implementation, debugging, testing, code review, documentation, automation design and deployment — with human verification and technical control over the final result.
+**Application & data**
 
----
+React · Next.js · REST APIs · Webhooks · PostgreSQL · Supabase
 
-## Featured Work
+**Cloud & delivery**
 
-### GARHY AI / HANA
-**AI & automation product surface**
+Cloudflare · AWS · Docker · Linux · GitHub Actions · CI/CD
 
-[Repository](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) · [Live Application](https://garhy-gpt-oss-cloud.vercel.app)
+**Security disciplines**
 
-Public work focused on AI-powered software, automation and integrated digital experiences.
+AppSec · Threat Modeling · Least Privilege · Secure SDLC · API Security · DevSecOps
 
-### GT Amira
-**Arabic-first Progressive Web Application**
+## 03 // SYSTEMS BUILT
 
-[Live Application](https://tasbih.garhy.tech/)
+### GARHY TECH — Platform & Product Engineering
+Corporate platform and a portfolio of independent digital products, with shared engineering foundations where explicit service contracts exist.
 
-A mobile-first Arabic PWA within the GARHY TECH ecosystem, developed around reliable application behavior, content integrity, accessibility, offline/PWA capabilities, media workflows and production deployment quality.
+[Corporate platform](https://garhy.tech) · [Control Center](https://app.garhy.tech) · [Store](https://store.garhy.tech)
 
-### GARHY Engineering OS
-**Public engineering intelligence surface**
+### GARHY AI / HANA — AI & Automation
+AI-powered software and workflow automation, integrating model capabilities with practical application journeys.
+
+[Repository](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) · [Application](https://garhy-gpt-oss-cloud.vercel.app)
+
+### GT Amira / وِرد أميرة — Arabic-first PWA
+A mobile-first Arabic experience built with attention to content integrity, accessibility, offline behavior and careful handling of its original identity assets.
+
+[Open GT Amira](https://tasbih.garhy.tech/)
+
+### GARHY Engineering OS — Public Engineering Intelligence
+A bounded public engineering surface for deployment signals, service topology, SLO/error-budget views, impact analysis, change intelligence and deterministic diagnostics.
 
 [Open Engineering OS](https://gar7y-tech.github.io/gar7y-tech/)
 
-A bounded public engineering surface for deployment state, observability signals, SLO/error-budget views, impact analysis, incident memory, change intelligence and deterministic diagnostics.
+## 04 // OPERATING DOCTRINE
 
----
-
-## Engineering Approach
-
-```text
-UNDERSTAND -> ARCHITECT -> AUTOMATE -> BUILD -> VERIFY -> DEPLOY -> OBSERVE -> IMPROVE
-```
+    [01] MAP THE SYSTEM       -> understand assets, trust boundaries and dependencies
+    [02] DEFINE THE THREAT    -> identify realistic failure and abuse paths
+    [03] REDUCE THE SURFACE   -> least privilege, explicit contracts, minimal exposure
+    [04] AUTOMATE THE CHECKS  -> tests, policy gates and repeatable verification
+    [05] OBSERVE THE RESULT   -> measure runtime behavior, not assumptions
+    [06] SHIP WITH CONTROL    -> review, staged delivery, rollback and accountability
 
 - Architecture before unnecessary coupling.
-- Automate repeatable work.
-- Keep APIs and interfaces explicit.
-- Treat reliability, maintainability and security as engineering requirements.
-- Verify AI-generated output instead of treating generation as proof.
-- Keep privileged operations bounded, auditable and human-controlled.
-- Measure production behavior and iterate from evidence.
+- Explicit trust boundaries over implicit assumptions.
+- Defense in depth over a single security control.
+- Reproducible tests over manual confidence.
+- Measured production behavior over vanity scores.
+- Privileged operations remain bounded, auditable and human-controlled.
 
----
-
-## Engineering OS — Public Capability Model
+## 05 // SELECTED PUBLIC ENGINEERING CAPABILITIES
 
 | Capability | Public implementation |
 |---|---|
@@ -94,45 +103,26 @@ UNDERSTAND -> ARCHITECT -> AUTOMATE -> BUILD -> VERIFY -> DEPLOY -> OBSERVE -> I
 | Digital Twin | Machine-readable public dependency graph |
 | Impact Analysis | Downstream blast-radius analysis from public topology |
 | Change Intelligence | Risk signals for sensitive paths, migrations, workflows and tests |
-| Predictive Signals | Evidence-based moving-window latency trends |
 | Engineering Copilot | Deterministic answers grounded in loaded public engineering state |
 | Governed Operations | Public mutation denied; privileged remediation remains private |
 
----
-
-## GARHY TECH Ecosystem
-
-| System | Role |
-|---|---|
-| [GARHY AI / HANA](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) | AI & automation |
-| [GARHY TECH](https://garhy.tech) | Corporate platform |
-| [GARHY Store](https://store.garhy.tech) | Commerce |
-| [GARHY API](https://api.garhy.tech) | Platform API |
-| [GARHY ID](https://id.garhy.tech) | Identity |
-| [GT Amira](https://tasbih.garhy.tech/) | Arabic-first PWA |
-| [Engineering OS](https://gar7y-tech.github.io/gar7y-tech/) | Public engineering intelligence |
-
----
-
-## GitHub Activity
+## 06 // GITHUB SIGNAL
 
 <div align="center">
 
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=gar7y-tech&show_icons=true&hide_border=true&bg_color=00000000&include_all_commits=true&rank_icon=github" alt="Ahmed El Garhy GitHub stats" />
+<img height="165" src="https://github-readme-stats.vercel.app/api?username=gar7y-tech&show_icons=true&hide_border=true&bg_color=00000000&include_all_commits=true&rank_icon=github&title_color=59e6ee&text_color=9fb0c0&icon_color=ff5574" alt="GitHub contribution and repository statistics" />
 
-<img height="165" src="https://streak-stats.demolab.com?user=gar7y-tech&hide_border=true&background=00000000" alt="Ahmed El Garhy GitHub streak" />
+<img height="165" src="https://streak-stats.demolab.com?user=gar7y-tech&hide_border=true&background=00000000&ring=ff5574&fire=59e6ee&currStreakLabel=59e6ee&sideLabels=9fb0c0&dates=718698" alt="GitHub contribution streak" />
 
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=gar7y-tech&bg_color=00000000&area=true&hide_border=true" alt="Ahmed El Garhy contribution activity graph" width="100%" />
+<img src="https://github-readme-activity-graph.vercel.app/graph?username=gar7y-tech&bg_color=00000000&color=9fb0c0&line=59e6ee&point=ff5574&area=true&hide_border=true" alt="GitHub activity graph" width="100%" />
 
 </div>
 
----
-
-## Contact
+## 07 // CONTACT
 
 **Ahmed El Garhy**  
-Founder @ **GARHY TECH**  
-AI Automation & Software Developer
+Founder · GARHY TECH  
+Software & AI Systems Engineering · Security-minded Development
 
 - Email: [founder@garhy.tech](mailto:founder@garhy.tech)
 - LinkedIn: [Ahmed El Garhy](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
@@ -144,8 +134,8 @@ AI Automation & Software Developer
 
 <div align="center">
 
-### Building practical AI systems — not AI demos.
+**BUILD QUIETLY. SECURE BY DESIGN. VERIFY EVERYTHING.**
 
-**GARHY TECH · AI · Automation · Software Engineering**
+GARHY TECH // ENGINEERING INTELLIGENCE
 
 </div>
