@@ -99,8 +99,4 @@
     prompt.textContent = ">";
     command.textContent = "visual feed paused";
   });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden && timer) window.clearTimeout(timer);
-  }, { passive: true });
 })();
