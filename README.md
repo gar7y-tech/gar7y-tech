@@ -66,7 +66,7 @@ Corporate platform and a portfolio of independent digital products, with shared 
 ### GARHY AI / HANA — AI & Automation
 AI-powered software and workflow automation, integrating model capabilities with practical application journeys.
 
-[Repository](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) · [Application](https://garhy-gpt-oss-cloud.vercel.app)
+[Repository](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) · [Application](https://garhy.ai)
 
 ### GT Amira / وِرد أميرة — Arabic-first PWA
 A mobile-first Arabic experience built with attention to content integrity, accessibility, offline behavior and careful handling of its original identity assets.
