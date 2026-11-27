@@ -40,21 +40,19 @@ Security work is performed within owned or explicitly authorized environments. P
 
 ## 02 // TECHNICAL SURFACE
 
-**Languages & runtimes**
+**Software & product engineering**
 
-TypeScript · JavaScript · Python · Node.js
+Application architecture · Responsive interfaces · Product development · Maintainable code
 
-**Application & data**
+**Platform & integration engineering**
 
-React · Next.js · REST APIs · Webhooks · PostgreSQL · Supabase
+APIs · Service integrations · Automation · Cloud infrastructure · Deployment workflows
 
-**Cloud & delivery**
+**Security & reliability practices**
 
-Cloudflare · AWS · Docker · Linux · GitHub Actions · CI/CD
+Application security · Access control · Least privilege · Secure delivery · Observability · Regression testing
 
-**Security disciplines**
-
-AppSec · Threat Modeling · Least Privilege · Secure SDLC · API Security · DevSecOps
+The profile emphasizes engineering domains and practices rather than listing unverified certifications, tool fluency or security job titles.
 
 ## 03 // SYSTEMS BUILT
 
@@ -94,17 +92,14 @@ A bounded public engineering surface for deployment signals, service topology, S
 - Measured production behavior over vanity scores.
 - Privileged operations remain bounded, auditable and human-controlled.
 
-## 05 // SELECTED PUBLIC ENGINEERING CAPABILITIES
+## 05 // SECURITY OPERATING PRINCIPLES
 
-| Capability | Public implementation |
-|---|---|
-| Telemetry Fabric | OpenTelemetry-compatible public contract with server-side ingestion boundary |
-| SLO / Error Budget | Public reachability signals derived from bounded observer history |
-| Digital Twin | Machine-readable public dependency graph |
-| Impact Analysis | Downstream blast-radius analysis from public topology |
-| Change Intelligence | Risk signals for sensitive paths, migrations, workflows and tests |
-| Engineering Copilot | Deterministic answers grounded in loaded public engineering state |
-| Governed Operations | Public mutation denied; privileged remediation remains private |
+- Work only within owned or explicitly authorized environments.
+- Start with assets, trust boundaries and realistic threat scenarios.
+- Prefer least privilege, explicit contracts and minimal exposure.
+- Automate repeatable checks and preserve evidence for changes.
+- Measure runtime behavior rather than relying on marketing claims.
+- Keep privileged actions bounded, reviewable and auditable.
 
 ## 06 // GITHUB SIGNAL
 
