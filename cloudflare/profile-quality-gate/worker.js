@@ -20,7 +20,7 @@ async function check() {
   const response = await fetch("https://api.github.com/repos/"+REPO+"/contents?ref=main", {headers});
   if (!response.ok) throw new Error("GitHub contents API: "+response.status);
   const root = await response.json();
-  const names = new Set(root.map(x=>x.name));
+  
   const files = [];
   for (const path of REQUIRED) {
     const r = await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+"?ref=main",{headers});
