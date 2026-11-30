@@ -11,7 +11,8 @@ const REQUIRED = [
   "cloudflare/profile-quality-gate/dashboard.html",
   "cloudflare/profile-quality-gate/dashboard.css",
   "cloudflare/profile-quality-gate/dashboard.js",
-  "cloudflare/profile-quality-gate/worker.js"
+  "cloudflare/profile-quality-gate/worker.js",
+  "cloudflare/profile-quality-gate/wrangler.toml"
 ];
 const RETIRED = [
   ".github/workflows/founder-phone-gate.yml",
