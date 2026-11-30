@@ -182,6 +182,7 @@ async function probeLiveSystem(contract) {
     }
     if (contract.healthUrl) {
       liveness = await probeLiveness(contract.healthUrl, contract.service);
+      reason += " · liveness HTTP " + liveness.status + (liveness.ok ? " (PASS)" : " (FAIL)");
     }
     return {
       id: contract.id,
