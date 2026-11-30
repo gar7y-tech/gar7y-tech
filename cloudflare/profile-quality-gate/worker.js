@@ -1,4 +1,27 @@
 const REPO="gar7y-tech/gar7y-tech";
 const REQUIRED=["README.md","assets/command-center.svg","docs/ahmed-elgarhy.html","docs/profile-terminal.js","docs/profile-terminal.css","scripts/validate-profile.mjs","scripts/security/founder_phone_gate.py","docs/data/registry.json","docs/data/topology.json"];
-async function check(){const started=new Date().toISOString(),headers={"Accept":"application/vnd.github+json","User-Agent":"GARHY-Cloudflare-Quality-Gate"};const files=[];for(const path of REQUIRED){const r=await fetch("https://api.github.com/repos/"+REPO+"/contents/"+path+"?ref=main",{headers});files.push({path,ok:r.ok,status:r.status});}const readme=await fetch("https://raw.githubusercontent.com/"+REPO+"/main/README.md");const text=await readme.text();const retired=await fetch("https://api.github.com/repos/"+REPO+"/contents/.github/workflows/profile-metrics.yml?ref=main",{headers});const checks=[{name:"required files present",ok:files.every(x=>x.ok)},{name:"README banner",ok:text.includes("command-center.svg")},{name:"README Engineering OS link",ok:text.includes("gar7y-tech.github.io/gar7y-tech")},{name:"unused metrics workflow retired",ok:retired.status===404}];return{service:"GARHY Profile Quality Gate",repository:REPO,branch:"main",started,checks,files,score:Math.round(checks.filter(x=>x.ok).length/checks.length*100),ok:checks.every(x=>x.ok)};}
-export default{async fetch(request){const url=new URL(request.url);if(url.pathname==="/")return new Response(JSON.stringify({service:"GARHY Profile Quality Gate",status:"online",platform:"Cloudflare Workers",schedule:"hourly",endpoint:"/report"},null,2),{headers:{"content-type":"application/json","cache-control":"no-store"}});if(url.pathname==="/health")return new Response(JSON.stringify({status:"healthy",platform:"Cloudflare Workers"},null,2),{headers:{"content-type":"application/json","cache-control":"no-store"}});if(url.pathname==="/report"){const r=await check();return new Response(JSON.stringify(r,null,2),{status:r.ok?200:503,headers:{"content-type":"application/json","cache-control":"no-store"}});}return new Response("Not found",{status:404});},async scheduled(event,env,ctx){ctx.waitUntil(check().then(r=>console.log(JSON.stringify(r))).catch(e=>console.error("Quality gate failed",e.message)));}};
+const raw=(path)=>"https://raw.githubusercontent.com/"+REPO+"/main/"+path;
+async function check(){
+ const started=new Date().toISOString(),files=[];
+ for(const path of REQUIRED){const r=await fetch(raw(path),{cache:"no-store"});files.push({path,ok:r.status===200,status:r.status});}
+ const readme=await fetch(raw("README.md"),{cache:"no-store"});const text=await readme.text();
+ const metrics=await fetch(raw(".github/workflows/profile-metrics.yml"),{cache:"no-store"});
+ const checks=[
+ {name:"required files present",ok:files.every(x=>x.ok)},
+ {name:"README banner",ok:readme.status===200&&text.includes("command-center.svg")},
+ {name:"README Engineering OS link",ok:text.includes("gar7y-tech.github.io/gar7y-tech")},
+ {name:"unused metrics workflow retired",ok:metrics.status===404}
+ ];
+ return{service:"GARHY Profile Quality Gate",repository:REPO,branch:"main",started,checks,files,score:Math.round(checks.filter(x=>x.ok).length/checks.length*100),ok:checks.every(x=>x.ok)};
+}
+export default{
+ async fetch(request){
+ const url=new URL(request.url);
+ const headers={"content-type":"application/json","cache-control":"no-store"};
+ if(url.pathname==="/")return new Response(JSON.stringify({service:"GARHY Profile Quality Gate",status:"online",platform:"Cloudflare Workers",schedule:"hourly",endpoint:"/report"},null,2),{headers});
+ if(url.pathname==="/health")return new Response(JSON.stringify({status:"healthy",platform:"Cloudflare Workers"},null,2),{headers});
+ if(url.pathname==="/report"){const r=await check();return new Response(JSON.stringify(r,null,2),{status:r.ok?200:503,headers});}
+ return new Response("Not found",{status:404});
+ },
+ async scheduled(event,env,ctx){ctx.waitUntil(check().then(r=>console.log(JSON.stringify(r))).catch(e=>console.error("Quality gate failed",e.message)));}
+};
