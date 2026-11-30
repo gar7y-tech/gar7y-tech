@@ -1,27 +1,267 @@
-const REPO="gar7y-tech/gar7y-tech";
-const REQUIRED=["README.md","assets/command-center.svg","docs/ahmed-elgarhy.html","docs/profile-terminal.js","docs/profile-terminal.css","scripts/validate-profile.mjs","scripts/security/founder_phone_gate.py","docs/data/registry.json","docs/data/topology.json"];
-const raw=(path)=>"https://raw.githubusercontent.com/"+REPO+"/main/"+path;
-async function check(){
- const started=new Date().toISOString(),files=[];
- for(const path of REQUIRED){const r=await fetch(raw(path),{cache:"no-store"});files.push({path,ok:r.status===200,status:r.status});}
- const readme=await fetch(raw("README.md"),{cache:"no-store"});const text=await readme.text();
- const metrics=await fetch(raw(".github/workflows/profile-metrics.yml"),{cache:"no-store"});
- const checks=[
- {name:"required files present",ok:files.every(x=>x.ok)},
- {name:"README banner",ok:readme.status===200&&text.includes("command-center.svg")},
- {name:"README Engineering OS link",ok:text.includes("gar7y-tech.github.io/gar7y-tech")},
- {name:"unused metrics workflow retired",ok:metrics.status===404}
- ];
- return{service:"GARHY Profile Quality Gate",repository:REPO,branch:"main",started,checks,files,score:Math.round(checks.filter(x=>x.ok).length/checks.length*100),ok:checks.every(x=>x.ok)};
+const REPO = "gar7y-tech/gar7y-tech";
+const BRANCH = "main";
+const RAW = "https://raw.githubusercontent.com/" + REPO + "/" + BRANCH + "/";
+const REQUIRED = [
+  "README.md","assets/command-center.svg","docs/ahmed-elgarhy.html",
+  "docs/profile-terminal.js","docs/profile-terminal.css",
+  "scripts/validate-profile.mjs","scripts/security/founder_phone_gate.py",
+  "docs/data/registry.json","docs/data/topology.json",
+  "scripts/health-contracts.mjs","scripts/health-contracts.test.mjs",
+  "scripts/validate-observer-paths.test.mjs",
+  "cloudflare/profile-quality-gate/dashboard.html",
+  "cloudflare/profile-quality-gate/dashboard.css",
+  "cloudflare/profile-quality-gate/dashboard.js"
+];
+const RETIRED = [
+  ".github/workflows/founder-phone-gate.yml",
+  ".github/workflows/profile-integrity.yml",
+  ".github/workflows/mission-control-observer.yml",
+  ".github/workflows/snake-run.yml",
+  ".github/workflows/profile-metrics.yml"
+];
+const HISTORY_TTL = 3888000;
+const HISTORY_LIMIT = 24;
+
+function secureHeaders(extra) {
+  return {
+    "cache-control": "no-store, max-age=0",
+    "x-content-type-options": "nosniff",
+    "x-frame-options": "DENY",
+    "referrer-policy": "strict-origin-when-cross-origin",
+    "permissions-policy": "camera=(), microphone=(), geolocation=()",
+    ...extra
+  };
 }
-export default{
- async fetch(request){
- const url=new URL(request.url);
- const headers={"content-type":"application/json","cache-control":"no-store"};
- if(url.pathname==="/")return new Response(JSON.stringify({service:"GARHY Profile Quality Gate",status:"online",platform:"Cloudflare Workers",schedule:"hourly",endpoint:"/report"},null,2),{headers});
- if(url.pathname==="/health")return new Response(JSON.stringify({status:"healthy",platform:"Cloudflare Workers"},null,2),{headers});
- if(url.pathname==="/report"){const r=await check();return new Response(JSON.stringify(r,null,2),{status:r.ok?200:503,headers});}
- return new Response("Not found",{status:404});
- },
- async scheduled(event,env,ctx){ctx.waitUntil(check().then(r=>console.log(JSON.stringify(r))).catch(e=>console.error("Quality gate failed",e.message)));}
+function json(data, status) {
+  return new Response(JSON.stringify(data, null, 2), {
+    status: status || 200,
+    headers: secureHeaders({
+      "content-type": "application/json; charset=utf-8",
+      "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+    })
+  });
+}
+function addCheck(id, group, label, ok, detail) {
+  return { id: id, group: group, label: label, ok: Boolean(ok), detail: String(detail || "") };
+}
+async function fetchRaw(path, timeout) {
+  const r = await fetch(RAW + path, {
+    method: "GET", redirect: "error", cache: "no-store",
+    headers: { "user-agent": "GARHY-Control-Center/2.0" },
+    signal: AbortSignal.timeout(timeout || 8000)
+  });
+  return { ok: r.status === 200, status: r.status, text: await r.text() };
+}
+async function fetchExternal(url) {
+  const r = await fetch(url, {
+    method: "GET", redirect: "error", cache: "no-store",
+    headers: { "user-agent": "GARHY-Control-Center/2.0" },
+    signal: AbortSignal.timeout(8000)
+  });
+  return { ok: r.status === 200, status: r.status, text: await r.text() };
+}
+function parseJSON(source) {
+  try { return { ok: true, value: JSON.parse(source) }; }
+  catch (e) { return { ok: false, error: String(e.message || e) }; }
+}
+async function runChecks() {
+  const start = Date.now();
+  const generatedAt = new Date().toISOString();
+  const rows = await Promise.all(REQUIRED.map(async path => {
+    try { return [path, await fetchRaw(path)]; }
+    catch (e) { return [path, { ok: false, status: 0, text: "", error: String(e) }]; }
+  }));
+  const files = Object.fromEntries(rows);
+  const readme = files["README.md"];
+  const page = files["docs/ahmed-elgarhy.html"];
+  const terminal = files["docs/profile-terminal.js"];
+  const security = files["scripts/security/founder_phone_gate.py"];
+  const registryFile = files["docs/data/registry.json"];
+  const topologyFile = files["docs/data/topology.json"];
+  const contractFile = files["scripts/health-contracts.mjs"];
+  const contractTests = files["scripts/health-contracts.test.mjs"];
+  const observerTests = files["scripts/validate-observer-paths.test.mjs"];
+  const validator = files["scripts/validate-profile.mjs"];
+  const dashboardFiles = [
+    "cloudflare/profile-quality-gate/dashboard.html",
+    "cloudflare/profile-quality-gate/dashboard.css",
+    "cloudflare/profile-quality-gate/dashboard.js"
+  ];
+  const dashboardReady = dashboardFiles.every(path => files[path] && files[path].ok);
+  const [repoPage, retiredRows] = await Promise.all([
+    fetchExternal("https://github.com/" + REPO).catch(e => ({ ok: false, status: 0, text: String(e) })),
+    Promise.all(RETIRED.map(async path => {
+      try { return [path, await fetchRaw(path, 5000)]; }
+      catch (e) { return [path, { ok: false, status: 0, text: "", error: String(e) }]; }
+    }))
+  ]);
+  const retiredMap = Object.fromEntries(retiredRows);
+  const retired = RETIRED.every(path => retiredMap[path] && retiredMap[path].status === 404);
+  const readmeText = readme ? readme.text : "";
+  const pageText = page ? page.text : "";
+  const registry = parseJSON(registryFile ? registryFile.text : "");
+  const topology = parseJSON(topologyFile ? topologyFile.text : "");
+  const systems = registry.ok && Array.isArray(registry.value.systems) ? registry.value.systems : [];
+  const nodes = topology.ok && Array.isArray(topology.value.nodes) ? topology.value.nodes : [];
+  const edges = topology.ok && Array.isArray(topology.value.edges) ? topology.value.edges : [];
+  const nodeIds = new Set(nodes.map(node => node.id));
+  const registryValid = registry.ok && systems.length > 0 && systems.every(system => {
+    try { return Boolean(system.id && system.name && new URL(system.url).protocol === "https:"); }
+    catch (_) { return false; }
+  });
+  const topologyValid = topology.ok && edges.every(edge => nodeIds.has(edge.from) && nodeIds.has(edge.to));
+  const allFiles = REQUIRED.every(path => files[path] && files[path].ok);
+  const safeLinks = !/(?:href|src)\s*=\s*["']http:\/\//i.test(pageText) && !/\]\(http:\/\//i.test(readmeText);
+  const contactGate = security && security.ok && security.text.includes("def self_test") && security.text.includes("--self-test");
+  const terminalSafe = terminal && terminal.ok && terminal.text.includes("prefers-reduced-motion") && terminal.text.includes("textContent");
+  const contractCoverage = contractFile && contractFile.ok && contractFile.text.includes("healthMatches") &&
+    contractTests && contractTests.ok && contractTests.text.includes("HTTP 404, redirect") &&
+    contractTests.text.includes("service-specific readiness");
+  const observerCoverage = observerTests && observerTests.ok &&
+    observerTests.text.includes("reject source, workflows and traversal");
+  const validatorRules = validator && validator.ok &&
+    validator.text.includes("duplicate registry id") &&
+    validator.text.includes("public remediation execution must remain disabled");
+  const checks = [
+    addCheck("repo-public","Repository","Public repository reachable",repoPage.ok,"GitHub repository page returned HTTP " + repoPage.status + "."),
+    addCheck("required-files","Repository","Required engineering files",allFiles,allFiles ? REQUIRED.length + " required files returned HTTP 200." : "One or more required files are missing or unavailable."),
+    addCheck("dashboard-assets","Dashboard","Control Center interface assets",dashboardReady,dashboardReady ? "HTML, CSS and JavaScript dashboard assets are available." : "One or more dashboard assets are unavailable."),
+    addCheck("readme-banner","Profile","Profile identity banner",readme && readme.ok && readmeText.includes("assets/command-center.svg"),"README references the command-center identity asset."),
+    addCheck("engineering-link","Profile","Engineering OS profile link",readme && readme.ok && readmeText.includes("gar7y-tech.github.io/gar7y-tech"),"README includes the public Engineering OS page."),
+    addCheck("legacy-actions","Delivery","Legacy GitHub Actions retired",retired,retired ? "All five retired workflow paths return HTTP 404." : "One or more legacy workflow paths remain or could not be verified."),
+    addCheck("page-csp","Security","Engineering page CSP declaration",page && page.ok && /Content-Security-Policy/i.test(pageText),"Public Engineering OS source contains a CSP declaration."),
+    addCheck("csp-directives","Security","Restrictive CSP directives declared",pageText.includes("form-action 'none'") && pageText.includes("frame-ancestors 'none'"),"Source declares form-action none and frame-ancestors none. Meta CSP cannot enforce frame-ancestors; response headers must do so."),
+    addCheck("https-links","Security","No insecure HTTP profile links",safeLinks,"README Markdown links and founder-page href/src references are checked."),
+    addCheck("terminal-safety","Accessibility","Terminal reduced-motion and safe text handling",Boolean(terminalSafe),"Terminal honors reduced-motion preferences and inserts dynamic text using textContent."),
+    addCheck("contact-gate","Security","Contact policy self-test present",Boolean(contactGate),"Repository retains an explicit runnable self-test for the contact policy."),
+    addCheck("registry-contract","Architecture","System registry JSON and HTTPS contracts",Boolean(registryValid),registryValid ? systems.length + " systems have valid HTTPS entries." : "Registry JSON or one or more system contracts are invalid."),
+    addCheck("topology-contract","Architecture","Dependency topology references",Boolean(topologyValid),topologyValid ? nodes.length + " nodes and " + edges.length + " valid edges." : "Topology JSON is invalid or contains dangling dependency edges."),
+    addCheck("health-regressions","Testing","Health-contract regression cases present",Boolean(contractCoverage),"Static evidence confirms positive and negative service-readiness tests are present."),
+    addCheck("observer-regressions","Testing","Observer path policy regression cases present",Boolean(observerCoverage),"Static evidence confirms path allowlist and traversal rejection tests are present."),
+    addCheck("profile-validator","Testing","Profile integrity policy rules present",Boolean(validatorRules),"Profile validator contains registry uniqueness and public remediation restrictions.")
+  ];
+  const passed = checks.filter(check => check.ok).length;
+  const total = checks.length;
+  return {
+    service: "GARHY Engineering Control Center",
+    engine: "Cloudflare Workers",
+    repository: REPO,
+    branch: BRANCH,
+    generatedAt: generatedAt,
+    durationMs: Date.now() - start,
+    score: Math.round(passed / total * 100),
+    passed: passed,
+    failed: total - passed,
+    total: total,
+    ok: passed === total,
+    checks: checks,
+    files: REQUIRED.map(path => ({ path: path, ok: Boolean(files[path] && files[path].ok), status: files[path] ? files[path].status : 0 })),
+    retiredWorkflowPaths: RETIRED.map(path => ({ path: path, retired: Boolean(retiredMap[path] && retiredMap[path].status === 404), status: retiredMap[path] ? retiredMap[path].status : 0 })),
+    architecture: {
+      registeredSystems: systems.length,
+      topologyNodes: nodes.length,
+      topologyEdges: edges.length,
+      historyRetentionDays: 45,
+      schedule: "*/15 * * * *",
+      executionMode: "read-only"
+    }
+  };
+}
+async function latestReport(env) {
+  if (!env.HISTORY) return null;
+  const raw = await env.HISTORY.get("latest");
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (_) { return null; }
+}
+async function saveReport(env, report) {
+  if (!env.HISTORY) return report;
+  const id = Date.now().toString().padStart(13, "0") + "-" + crypto.randomUUID().slice(0, 8);
+  const stored = { ...report, id: id };
+  await Promise.all([
+    env.HISTORY.put("latest", JSON.stringify(stored)),
+    env.HISTORY.put("run:" + id, JSON.stringify(stored), { expirationTtl: HISTORY_TTL })
+  ]);
+  return stored;
+}
+async function readHistory(env) {
+  if (!env.HISTORY) return [];
+  const listing = await env.HISTORY.list({ prefix: "run:", limit: HISTORY_LIMIT });
+  const keys = (listing.keys || []).map(item => item.name).sort().reverse();
+  const values = await Promise.all(keys.map(async key => {
+    const raw = await env.HISTORY.get(key);
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (_) { return null; }
+  }));
+  return values.filter(Boolean);
+}
+async function serveAsset(path, contentType) {
+  try {
+    const response = await fetch(RAW + path, { redirect: "error", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" }, signal: AbortSignal.timeout(8000) });
+    if (!response.ok) return json({ error: "dashboard_asset_unavailable", path: path }, 503);
+    return new Response(await response.text(), {
+      headers: secureHeaders({
+        "content-type": contentType + "; charset=utf-8",
+        "cache-control": "public, max-age=60",
+        "content-security-policy": "default-src 'none'; frame-ancestors 'none'; base-uri 'none'"
+      })
+    });
+  } catch (_) { return json({ error: "dashboard_asset_unavailable", path: path }, 503); }
+}
+async function handle(request, env) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "method_not_allowed" }, 405);
+  if (url.pathname === "/" || url.pathname === "/dashboard") {
+    try {
+      const response = await fetch(RAW + "cloudflare/profile-quality-gate/dashboard.html", { redirect: "error", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" } });
+      if (!response.ok) return json({ error: "dashboard_html_unavailable" }, 503);
+      return new Response(await response.text(), {
+        headers: secureHeaders({
+          "content-type": "text/html; charset=utf-8",
+          "content-security-policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "x-robots-tag": "noindex, nofollow"
+        })
+      });
+    } catch (_) { return json({ error: "dashboard_unavailable" }, 503); }
+  }
+  if (url.pathname === "/dashboard.css") return serveAsset("cloudflare/profile-quality-gate/dashboard.css", "text/css");
+  if (url.pathname === "/dashboard.js") return serveAsset("cloudflare/profile-quality-gate/dashboard.js", "application/javascript");
+  if (url.pathname === "/health" || url.pathname === "/api/health") {
+    return json({ status: "healthy", service: "GARHY Engineering Control Center", platform: "Cloudflare Workers", history: Boolean(env.HISTORY), schedule: "*/15 * * * *" });
+  }
+  if (url.pathname === "/api/history") {
+    return json({ service: "GARHY Engineering Control Center", runs: await readHistory(env) });
+  }
+  if (url.pathname === "/api/report" || url.pathname === "/report") {
+    let report = await latestReport(env);
+    if (url.searchParams.get("refresh") === "1") {
+      const lock = env.HISTORY ? await env.HISTORY.get("refresh-lock") : null;
+      if (lock) {
+        report = report || await runChecks();
+        return json({ ...report, refreshThrottled: true });
+      }
+      if (env.HISTORY) await env.HISTORY.put("refresh-lock", new Date().toISOString(), { expirationTtl: 60 });
+      report = await saveReport(env, await runChecks());
+    } else if (!report) {
+      report = await saveReport(env, await runChecks());
+    }
+    return json(report);
+  }
+  return json({ error: "not_found" }, 404);
+}
+export default {
+  async fetch(request, env) {
+    try { return await handle(request, env); }
+    catch (error) {
+      console.error("Control Center request failed", error && error.message || error);
+      return json({ error: "service_temporarily_unavailable" }, 503);
+    }
+  },
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      try {
+        const result = await saveReport(env, await runChecks());
+        console.log(JSON.stringify({ event: "scheduled_quality_observation", id: result.id, score: result.score, passed: result.passed, total: result.total, ok: result.ok, durationMs: result.durationMs }));
+      } catch (error) { console.error("Scheduled observation failed", error && error.message || error); }
+    })());
+  }
 };
