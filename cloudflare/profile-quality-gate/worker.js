@@ -121,6 +121,7 @@ async function runChecks() {
   const credentialPatternFound = secretPatterns.some(pattern => pattern.test(publicText));
   const dashboardUsesExternalAssets = dashboardHtml && dashboardHtml.ok && dashboardHtml.text.includes('<script src="/dashboard.js"') && dashboardHtml.text.includes('<link rel="stylesheet" href="/dashboard.css"') && !/<script(?![^>]*\bsrc=)[^>]*>/i.test(dashboardHtml.text) && !/<style\b/i.test(dashboardHtml.text);
   const runtimeConfigValid = wranglerConfig && wranglerConfig.ok && wranglerConfig.text.includes('binding = "HISTORY"') && wranglerConfig.text.includes('crons = ["*/15 * * * *"]');
+  const observabilityConfigValid = wranglerConfig && wranglerConfig.ok && wranglerConfig.text.includes("[observability]") && wranglerConfig.text.includes("redact_query_string = true") && wranglerConfig.text.includes("invocation_logs = false") && wranglerConfig.text.includes("head_sampling_rate = 0.1");
   const workerPolicyValid = workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock");
   const safeLinks = !/(?:href|src)\s*=\s*["']http:\/\//i.test(pageText) && !/\]\(http:\/\//i.test(readmeText);
   const contactGate = security && security.ok && security.text.includes("def self_test") && security.text.includes("--self-test");
@@ -144,6 +145,7 @@ async function runChecks() {
     addCheck("dashboard-csp","Security","Dashboard uses external assets for strict CSP",Boolean(dashboardUsesExternalAssets),"Dashboard HTML uses same-origin external CSS and JavaScript with no inline script or style blocks."),
     addCheck("worker-policy","Security","Worker headers, read-only methods and throttled refresh",Boolean(workerPolicyValid),"Worker source includes restrictive response policies, GET-only routing, throttling and history persistence."),
     addCheck("runtime-config","Runtime","KV binding and 15-minute Cron config",Boolean(runtimeConfigValid),"Wrangler configuration declares the dedicated HISTORY namespace and quarter-hour schedule."),
+    addCheck("observability-config","Observability","Logs, sampled traces and query-string redaction",Boolean(observabilityConfigValid),"Wrangler config enables Workers Logs, 10% traces, disables invocation log details and redacts query strings."),
 
 
     addCheck("history-persistence","Observability","Persistent observation history",workerSource && workerSource.ok && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list") && workerSource.text.includes("expirationTtl"),"Worker stores latest and historical reports in Cloudflare KV with bounded retention."),
