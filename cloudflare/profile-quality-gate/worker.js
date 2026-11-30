@@ -215,13 +215,14 @@ async function probeLiveSystem(contract) {
 }
 const INTERNAL_OBSERVER_URL = "https://garhy-service-observer.founder-979.workers.dev";
 
-async function fetchInternalObserverReport() {
+async function fetchInternalObserverReport(env) {
+  if (!env || typeof env.OBSERVER_TOKEN !== "string" || env.OBSERVER_TOKEN.length < 32) return null;
   try {
     const response = await fetch(INTERNAL_OBSERVER_URL + "/refresh", {
       method: "GET",
       redirect: "manual",
       cache: "no-store",
-      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.3" },
+      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.3", "authorization": "Bearer " + env.OBSERVER_TOKEN },
       signal: AbortSignal.timeout(8000)
     });
     if (response.status !== 200) return null;
@@ -303,7 +304,7 @@ function parseJSON(source) {
   try { return { ok: true, value: JSON.parse(source) }; }
   catch (e) { return { ok: false, error: String(e.message || e) }; }
 }
-async function runChecks() {
+async function runChecks(env) {
   const start = Date.now();
   const generatedAt = new Date().toISOString();
   const rows = await Promise.all(REQUIRED.map(async path => {
@@ -374,7 +375,7 @@ async function runChecks() {
     validator.text.includes("public remediation execution must remain disabled");
   const [liveCandidates, internalObserver] = await Promise.all([
     Promise.all(LIVE_SYSTEMS.map(probeLiveSystem)),
-    fetchInternalObserverReport()
+    fetchInternalObserverReport(env)
   ]);
   const liveSystems = mergeInternalObserver(liveCandidates, internalObserver);
   const liveSystemsPassed = liveSystems.filter(signal => signal.ok).length;
@@ -515,7 +516,7 @@ async function handle(request, env) {
     if (url.searchParams.get("refresh") === "1") {
       const lock = env.HISTORY ? await env.HISTORY.get("refresh-lock") : null;
       if (lock) {
-        report = report || await runChecks();
+        report = report || await runChecks(env);
         return json({ ...report, refreshThrottled: true });
       }
       if (env.HISTORY) await env.HISTORY.put("refresh-lock", new Date().toISOString(), { expirationTtl: 300 });
