@@ -23,10 +23,10 @@ const RETIRED = [
 ];
 const LIVE_SYSTEMS = [
   { id: "corporate", name: "GARHY TECH", url: "https://garhy.tech/", kind: "corporate" },
-  { id: "controlCenter", name: "GARHY Control Center", url: "https://app.garhy.tech/readyz", kind: "ready", service: "garhy-control-center" },
-  { id: "identity", name: "GARHY ID", url: "https://id.garhy.tech/readyz", kind: "identity", service: "garhy-id" },
-  { id: "api", name: "GARHY API", url: "https://api.garhy.tech/readyz", kind: "ready", service: "garhy-api" },
-  { id: "hana", name: "GARHY AI / HANA", url: "https://garhy.ai/api/health", kind: "hana" },
+  { id: "controlCenter", name: "GARHY Control Center", url: "https://app.garhy.tech/readyz", healthUrl: "https://app.garhy.tech/healthz", kind: "ready", service: "garhy-control-center" },
+  { id: "identity", name: "GARHY ID", url: "https://id.garhy.tech/readyz", healthUrl: "https://id.garhy.tech/healthz", kind: "identity", service: "garhy-id" },
+  { id: "api", name: "GARHY API", url: "https://api.garhy.tech/readyz", healthUrl: "https://api.garhy.tech/healthz", kind: "ready", service: "garhy-api" },
+  { id: "hana", name: "GARHY AI / HANA", url: "https://hana.garhy.ai/api/health", kind: "hana" },
   { id: "bybit", name: "GT CRYPTO", url: "https://crypto.garhy.tech/api/bybit?action=health", kind: "crypto" }
 ];
 const HISTORY_TTL = 3888000;
@@ -70,6 +70,72 @@ async function fetchExternal(url) {
   });
   return { ok: r.status === 200, status: r.status, text: await r.text() };
 }
+async function probeLiveness(url, expectedService) {
+  if (!url) return null;
+  try {
+    const response = await fetch(url, {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.1" },
+      signal: AbortSignal.timeout(3500)
+    });
+    const text = await response.text();
+    const parsed = parseJSON(text);
+    const body = parsed.ok && parsed.value && typeof parsed.value === "object" ? parsed.value : null;
+    return {
+      url,
+      status: response.status,
+      ok: response.status === 200 && body?.status === "ok" && body?.service === expectedService,
+      service: typeof body?.service === "string" ? body.service : null,
+      state: typeof body?.status === "string" ? body.status : null
+    };
+  } catch (_) {
+    return { url, status: 0, ok: false, service: null, state: null };
+  }
+}
+function safeLocation(response) {
+  const value = response.headers.get("location");
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return { host: url.host, path: url.pathname };
+  } catch (_) {
+    return { host: null, path: "unparseable_redirect" };
+  }
+}
+function safeBodyDetails(kind, text) {
+  const parsed = parseJSON(text);
+  if (!parsed.ok || !parsed.value || typeof parsed.value !== "object" || Array.isArray(parsed.value)) return null;
+  const body = parsed.value;
+  if (kind === "identity") return {
+    service: typeof body.service === "string" ? body.service : null,
+    state: typeof body.status === "string" ? body.status : null,
+    discoveryAvailable: typeof body.discoveryAvailable === "boolean" ? body.discoveryAvailable : null,
+    issuerMatches: typeof body.issuerMatches === "boolean" ? body.issuerMatches : null,
+    asymmetricVerificationKeys: Number.isSafeInteger(body.asymmetricVerificationKeys) ? body.asymmetricVerificationKeys : null
+  };
+  if (kind === "ready") return {
+    service: typeof body.service === "string" ? body.service : null,
+    state: typeof body.status === "string" ? body.status : null,
+    dependencies: body.dependencies && typeof body.dependencies === "object" ? body.dependencies : null
+  };
+  if (kind === "hana") return {
+    service: typeof body.service === "string" ? body.service : null,
+    ok: typeof body.ok === "boolean" ? body.ok : null,
+    error: typeof body.error === "string" ? body.error.slice(0, 80) : null
+  };
+  if (kind === "crypto") return {
+    service: typeof body.service === "string" ? body.service : null,
+    ok: typeof body.ok === "boolean" ? body.ok : null,
+    controlReady: typeof body.controlReady === "boolean" ? body.controlReady : null,
+    bybitConfigured: typeof body.bybitConfigured === "boolean" ? body.bybitConfigured : null,
+    sessionStoreReady: typeof body.sessionStoreReady === "boolean" ? body.sessionStoreReady : null,
+    liveConnectivity: typeof body.liveConnectivity === "string" ? body.liveConnectivity : null,
+    accountFrozen: typeof body.accountFrozen === "boolean" ? body.accountFrozen : null
+  };
+  return { service: typeof body.service === "string" ? body.service : null };
+}
 async function probeLiveSystem(contract) {
   const start = Date.now();
   try {
@@ -79,13 +145,16 @@ async function probeLiveSystem(contract) {
       cache: "no-store",
       headers: {
         "accept": contract.kind === "corporate" ? "text/html" : "application/json",
-        "user-agent": "GARHY-Control-Center/2.1"
+        "user-agent": "GARHY-Control-Center/2.2"
       },
       signal: AbortSignal.timeout(4500)
     });
     const text = await response.text();
     let ready = false;
     let reason = "HTTP " + response.status;
+    let diagnostics = null;
+    let liveness = null;
+    const location = safeLocation(response);
     if (response.status === 200 && contract.kind === "corporate") {
       const links = [...text.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]);
       const canonical = links.some(tag =>
@@ -96,13 +165,23 @@ async function probeLiveSystem(contract) {
       ready = canonical && title;
       reason = ready ? "HTTP 200 · title and canonical URL verified" : "HTTP 200 · corporate identity contract mismatch";
     } else if (response.status === 200) {
-      const parsed = parseJSON(text);
-      const body = parsed.ok ? parsed.value : null;
-      if (contract.kind === "hana") ready = Boolean(body && body.ok === true);
-      else if (contract.kind === "crypto") ready = Boolean(body && body.controlReady === true && body.bybitConfigured === true && body.sessionStoreReady === true);
-      else if (contract.kind === "identity") ready = Boolean(body && body.status === "ready" && body.service === contract.service && body.issuer === "https://zuvcvsrmrhgybgwkuvfo.supabase.co/auth/v1" && body.issuerMatches === true && Number.isSafeInteger(body.asymmetricVerificationKeys) && body.asymmetricVerificationKeys > 0);
-      else if (contract.kind === "ready") ready = Boolean(body && body.status === "ready" && body.service === contract.service);
+      const body = parseJSON(text);
+      const value = body.ok ? body.value : null;
+      if (contract.kind === "hana") ready = Boolean(value && value.ok === true);
+      else if (contract.kind === "crypto") ready = Boolean(value && value.controlReady === true && value.bybitConfigured === true && value.sessionStoreReady === true);
+      else if (contract.kind === "identity") ready = Boolean(value && value.status === "ready" && value.service === contract.service && value.issuer === "https://zuvcvsrmrhgybgwkuvfo.supabase.co/auth/v1" && value.issuerMatches === true && Number.isSafeInteger(value.asymmetricVerificationKeys) && value.asymmetricVerificationKeys > 0);
+      else if (contract.kind === "ready") ready = Boolean(value && value.status === "ready" && value.service === contract.service);
+      diagnostics = safeBodyDetails(contract.kind, text);
       reason = ready ? "HTTP 200 · service-specific readiness contract passed" : "HTTP 200 · response did not satisfy readiness contract";
+    } else {
+      diagnostics = safeBodyDetails(contract.kind, text);
+      if (response.status >= 300 && response.status < 400 && location) {
+        reason = "HTTP " + response.status + " · redirect to " + (location.host || "unknown host") + location.path;
+      }
+      if (response.status >= 400 && diagnostics) reason += " · " + JSON.stringify(diagnostics);
+    }
+    if (contract.healthUrl) {
+      liveness = await probeLiveness(contract.healthUrl, contract.service);
     }
     return {
       id: contract.id,
@@ -111,7 +190,10 @@ async function probeLiveSystem(contract) {
       ok: ready,
       status: response.status,
       latencyMs: Date.now() - start,
-      detail: reason
+      detail: reason,
+      diagnostics,
+      location,
+      liveness
     };
   } catch (_) {
     return {
@@ -121,7 +203,10 @@ async function probeLiveSystem(contract) {
       ok: false,
       status: 0,
       latencyMs: Date.now() - start,
-      detail: "Request failed or exceeded the 4.5 second timeout."
+      detail: "Request failed or exceeded the 4.5 second timeout.",
+      diagnostics: null,
+      location: null,
+      liveness: null
     };
   }
 }
