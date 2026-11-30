@@ -87,10 +87,10 @@ async function probeLiveSystem(contract) {
     let ready = false;
     let reason = "HTTP " + response.status;
     if (response.status === 200 && contract.kind === "corporate") {
-      const links = [...text.matchAll(/<link\\b[^>]*>/gi)].map(match => match[0]);
+      const links = [...text.matchAll(/<link\b[^>]*>/gi)].map(match => match[0]);
       const canonical = links.some(tag =>
-        /\\brel\\s*=\\s*["']canonical["']/i.test(tag) &&
-        /\\bhref\\s*=\\s*["']https:\\/\\/garhy\\.tech\\/["']/i.test(tag)
+        /\brel\s*=\s*["']canonical["']/i.test(tag) &&
+        /\bhref\s*=\s*["']https:\/\/garhy\.tech\/["']/i.test(tag)
       );
       const title = /<title>[^<]*GARHY TECH/i.test(text);
       ready = canonical && title;
@@ -186,6 +186,7 @@ async function runChecks() {
   const runtimeConfigValid = wranglerConfig && wranglerConfig.ok && wranglerConfig.text.includes('binding = "HISTORY"') && wranglerConfig.text.includes('crons = ["*/15 * * * *"]');
   const observabilityConfigValid = wranglerConfig && wranglerConfig.ok && wranglerConfig.text.includes("[observability]") && wranglerConfig.text.includes("redact_query_string = true") && wranglerConfig.text.includes("invocation_logs = false") && wranglerConfig.text.includes("head_sampling_rate = 0.1");
   const workerPolicyValid = workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock");
+  const liveProbeSourceValid = workerSource && workerSource.ok && workerSource.text.includes("async function probeLiveSystem") && workerSource.text.includes("AbortSignal.timeout(4500)") && LIVE_SYSTEMS.length === 6;
   const safeLinks = !/(?:href|src)\s*=\s*["']http:\/\//i.test(pageText) && !/\]\(http:\/\//i.test(readmeText);
   const contactGate = security && security.ok && security.text.includes("def self_test") && security.text.includes("--self-test");
   const terminalSafe = terminal && terminal.ok && terminal.text.includes("prefers-reduced-motion") && terminal.text.includes("textContent");
@@ -215,6 +216,7 @@ async function runChecks() {
 
 
     addCheck("history-persistence","Observability","Persistent observation history",workerSource && workerSource.ok && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list") && workerSource.text.includes("expirationTtl"),"Worker stores latest and historical reports in Cloudflare KV with bounded retention."),
+    addCheck("live-probe-engine","Live systems","Live endpoint probe engine",Boolean(liveProbeSourceValid),"Six service-specific endpoints are probed in parallel with a 4.5 second timeout and redirects rejected."),
     addCheck("legacy-actions","Delivery","Legacy GitHub Actions retired",retired,retired ? "All five retired workflow paths return HTTP 404." : "One or more legacy workflow paths remain or could not be verified."),
     addCheck("page-csp","Security","Engineering page CSP declaration",page && page.ok && /Content-Security-Policy/i.test(pageText),"Public Engineering OS source contains a CSP declaration."),
     addCheck("csp-directives","Security","Restrictive CSP directives declared",pageText.includes("form-action 'none'") && pageText.includes("frame-ancestors 'none'"),"Source declares form-action none and frame-ancestors none. Meta CSP cannot enforce frame-ancestors; response headers must do so."),
