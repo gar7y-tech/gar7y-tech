@@ -21,6 +21,14 @@ const RETIRED = [
   ".github/workflows/snake-run.yml",
   ".github/workflows/profile-metrics.yml"
 ];
+const LIVE_SYSTEMS = [
+  { id: "corporate", name: "GARHY TECH", url: "https://garhy.tech/", kind: "corporate" },
+  { id: "controlCenter", name: "GARHY Control Center", url: "https://app.garhy.tech/readyz", kind: "ready", service: "garhy-control-center" },
+  { id: "identity", name: "GARHY ID", url: "https://id.garhy.tech/readyz", kind: "identity", service: "garhy-id" },
+  { id: "api", name: "GARHY API", url: "https://api.garhy.tech/readyz", kind: "ready", service: "garhy-api" },
+  { id: "hana", name: "GARHY AI / HANA", url: "https://garhy.ai/api/health", kind: "hana" },
+  { id: "bybit", name: "GT CRYPTO", url: "https://crypto.garhy.tech/api/bybit?action=health", kind: "crypto" }
+];
 const HISTORY_TTL = 3888000;
 const HISTORY_LIMIT = 24;
 
@@ -48,7 +56,7 @@ function addCheck(id, group, label, ok, detail) {
 }
 async function fetchRaw(path, timeout) {
   const r = await fetch(RAW + path, {
-    method: "GET", redirect: "error", cache: "no-store",
+    method: "GET", redirect: "manual", cache: "no-store",
     headers: { "user-agent": "GARHY-Control-Center/2.0" },
     signal: AbortSignal.timeout(timeout || 8000)
   });
@@ -56,11 +64,66 @@ async function fetchRaw(path, timeout) {
 }
 async function fetchExternal(url) {
   const r = await fetch(url, {
-    method: "GET", redirect: "error", cache: "no-store",
+    method: "GET", redirect: "manual", cache: "no-store",
     headers: { "user-agent": "GARHY-Control-Center/2.0" },
     signal: AbortSignal.timeout(8000)
   });
   return { ok: r.status === 200, status: r.status, text: await r.text() };
+}
+async function probeLiveSystem(contract) {
+  const start = Date.now();
+  try {
+    const response = await fetch(contract.url, {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: {
+        "accept": contract.kind === "corporate" ? "text/html" : "application/json",
+        "user-agent": "GARHY-Control-Center/2.1"
+      },
+      signal: AbortSignal.timeout(4500)
+    });
+    const text = await response.text();
+    let ready = false;
+    let reason = "HTTP " + response.status;
+    if (response.status === 200 && contract.kind === "corporate") {
+      const links = [...text.matchAll(/<link\\b[^>]*>/gi)].map(match => match[0]);
+      const canonical = links.some(tag =>
+        /\\brel\\s*=\\s*["']canonical["']/i.test(tag) &&
+        /\\bhref\\s*=\\s*["']https:\\/\\/garhy\\.tech\\/["']/i.test(tag)
+      );
+      const title = /<title>[^<]*GARHY TECH/i.test(text);
+      ready = canonical && title;
+      reason = ready ? "HTTP 200 · title and canonical URL verified" : "HTTP 200 · corporate identity contract mismatch";
+    } else if (response.status === 200) {
+      const parsed = parseJSON(text);
+      const body = parsed.ok ? parsed.value : null;
+      if (contract.kind === "hana") ready = Boolean(body && body.ok === true);
+      else if (contract.kind === "crypto") ready = Boolean(body && body.controlReady === true && body.bybitConfigured === true && body.sessionStoreReady === true);
+      else if (contract.kind === "identity") ready = Boolean(body && body.status === "ready" && body.service === contract.service && body.issuer === "https://zuvcvsrmrhgybgwkuvfo.supabase.co/auth/v1" && body.issuerMatches === true && Number.isSafeInteger(body.asymmetricVerificationKeys) && body.asymmetricVerificationKeys > 0);
+      else if (contract.kind === "ready") ready = Boolean(body && body.status === "ready" && body.service === contract.service);
+      reason = ready ? "HTTP 200 · service-specific readiness contract passed" : "HTTP 200 · response did not satisfy readiness contract";
+    }
+    return {
+      id: contract.id,
+      name: contract.name,
+      url: contract.url,
+      ok: ready,
+      status: response.status,
+      latencyMs: Date.now() - start,
+      detail: reason
+    };
+  } catch (_) {
+    return {
+      id: contract.id,
+      name: contract.name,
+      url: contract.url,
+      ok: false,
+      status: 0,
+      latencyMs: Date.now() - start,
+      detail: "Request failed or exceeded the 4.5 second timeout."
+    };
+  }
 }
 function parseJSON(source) {
   try { return { ok: true, value: JSON.parse(source) }; }
@@ -134,6 +197,8 @@ async function runChecks() {
   const validatorRules = validator && validator.ok &&
     validator.text.includes("duplicate registry id") &&
     validator.text.includes("public remediation execution must remain disabled");
+  const liveSystems = await Promise.all(LIVE_SYSTEMS.map(probeLiveSystem));
+  const liveSystemsPassed = liveSystems.filter(signal => signal.ok).length;
   const checks = [
     addCheck("repo-public","Repository","Public repository reachable",repoPage.ok,"GitHub repository page returned HTTP " + repoPage.status + "."),
     addCheck("required-files","Repository","Required engineering files",allFiles,allFiles ? REQUIRED.length + " required files returned HTTP 200." : "One or more required files are missing or unavailable."),
@@ -160,7 +225,9 @@ async function runChecks() {
     addCheck("topology-contract","Architecture","Dependency topology references",Boolean(topologyValid),topologyValid ? nodes.length + " nodes and " + edges.length + " valid edges." : "Topology JSON is invalid or contains dangling dependency edges."),
     addCheck("health-regressions","Testing","Health-contract regression cases present",Boolean(contractCoverage),"Static evidence confirms positive and negative service-readiness tests are present."),
     addCheck("observer-regressions","Testing","Observer path policy regression cases present",Boolean(observerCoverage),"Static evidence confirms path allowlist and traversal rejection tests are present."),
-    addCheck("profile-validator","Testing","Profile integrity policy rules present",Boolean(validatorRules),"Profile validator contains registry uniqueness and public remediation restrictions.")
+    addCheck("profile-validator","Testing","Profile integrity policy rules present",Boolean(validatorRules),"Profile validator contains registry uniqueness and public remediation restrictions."),
+    addCheck("live-systems-summary","Live systems","Six production service readiness contracts",liveSystemsPassed === LIVE_SYSTEMS.length,liveSystemsPassed + " / " + LIVE_SYSTEMS.length + " registered services passed live endpoint contracts. The store remains excluded by policy."),
+    ...liveSystems.map(signal => addCheck("live-" + signal.id,"Live systems",signal.name,signal.ok,signal.detail + " · " + signal.latencyMs + " ms"))
   ];
   const passed = checks.filter(check => check.ok).length;
   const total = checks.length;
@@ -177,6 +244,7 @@ async function runChecks() {
     total: total,
     ok: passed === total,
     checks: checks,
+    liveSystems: liveSystems,
     files: REQUIRED.map(path => ({ path: path, ok: Boolean(files[path] && files[path].ok), status: files[path] ? files[path].status : 0 })),
     retiredWorkflowPaths: RETIRED.map(path => ({ path: path, retired: Boolean(retiredMap[path] && retiredMap[path].status === 404), status: retiredMap[path] ? retiredMap[path].status : 0 })),
     architecture: {
@@ -218,7 +286,7 @@ async function readHistory(env) {
 }
 async function serveAsset(path, contentType) {
   try {
-    const response = await fetch(RAW + path, { redirect: "error", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" }, signal: AbortSignal.timeout(8000) });
+    const response = await fetch(RAW + path, { redirect: "manual", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" }, signal: AbortSignal.timeout(8000) });
     if (!response.ok) return json({ error: "dashboard_asset_unavailable", path: path }, 503);
     return new Response(await response.text(), {
       headers: secureHeaders({
@@ -234,7 +302,7 @@ async function handle(request, env) {
   if (request.method !== "GET" && request.method !== "HEAD") return json({ error: "method_not_allowed" }, 405);
   if (url.pathname === "/" || url.pathname === "/dashboard") {
     try {
-      const response = await fetch(RAW + "cloudflare/profile-quality-gate/dashboard.html", { redirect: "error", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" } });
+      const response = await fetch(RAW + "cloudflare/profile-quality-gate/dashboard.html", { redirect: "manual", cache: "no-store", headers: { "user-agent": "GARHY-Control-Center/2.0" } });
       if (!response.ok) return json({ error: "dashboard_html_unavailable" }, 503);
       return new Response(await response.text(), {
         headers: secureHeaders({
