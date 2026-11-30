@@ -27,7 +27,7 @@ const LIVE_SYSTEMS = [
   { id: "identity", name: "GARHY ID", url: "https://id.garhy.tech/readyz", healthUrl: "https://id.garhy.tech/healthz", kind: "identity", service: "garhy-id" },
   { id: "api", name: "GARHY API", url: "https://api.garhy.tech/readyz", healthUrl: "https://api.garhy.tech/healthz", kind: "ready", service: "garhy-api" },
   { id: "hana", name: "GARHY AI / HANA", url: "https://hana.garhy.ai/api/health", kind: "hana" },
-  { id: "bybit", name: "GT CRYPTO", url: "https://crypto.garhy.tech/api/bybit?action=health", kind: "crypto" }
+  { id: "bybit", name: "GT CRYPTO", url: "https://markets.garhy.ai/api/bybit?action=health", kind: "crypto" }
 ];
 const HISTORY_TTL = 3888000;
 const HISTORY_LIMIT = 24;
@@ -213,6 +213,80 @@ async function probeLiveSystem(contract) {
     };
   }
 }
+const INTERNAL_OBSERVER_URL = "https://garhy-service-observer.founder-979.workers.dev";
+
+async function fetchInternalObserverReport() {
+  try {
+    const response = await fetch(INTERNAL_OBSERVER_URL + "/refresh", {
+      method: "GET",
+      redirect: "manual",
+      cache: "no-store",
+      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.3" },
+      signal: AbortSignal.timeout(8000)
+    });
+    if (response.status !== 200) return null;
+    const parsed = parseJSON(await response.text());
+    const report = parsed.ok ? parsed.value : null;
+    if (!report || report.service !== "GARHY Internal Service Observer" ||
+        !Array.isArray(report.checks) || report.checks.length < 10 ||
+        typeof report.generatedAt !== "string") return null;
+    const age = Date.now() - Date.parse(report.generatedAt);
+    if (!Number.isFinite(age) || age < -30000 || age > 5 * 60 * 1000) return null;
+    return report;
+  } catch (_) {
+    return null;
+  }
+}
+
+function useInternalObserverSignal(signal, observer, mapping) {
+  if (!observer || !Array.isArray(observer.checks)) return signal;
+  const lookup = Object.fromEntries(observer.checks.map(check => [check.id, check]));
+  const readiness = lookup[mapping.readiness];
+  if (!readiness) return signal;
+  const liveness = mapping.liveness ? lookup[mapping.liveness] : null;
+  const status = Number.isInteger(readiness.status) ? readiness.status : 0;
+  const ok = readiness.ok === true;
+  const details = [
+    readiness.detail || "Internal service binding probe completed.",
+    liveness ? "Liveness " + (liveness.ok ? "PASS" : "FAIL") + " · HTTP " + liveness.status : null,
+    "Internal service binding"
+  ].filter(Boolean).join(" · ");
+  return {
+    ...signal,
+    ok,
+    status,
+    detail: details,
+    diagnostics: readiness.diagnostics || signal.diagnostics,
+    liveness: liveness ? {
+      url: liveness.url,
+      status: liveness.status,
+      ok: liveness.ok === true,
+      service: readiness.diagnostics && readiness.diagnostics.service || null,
+      state: liveness.ok ? "ok" : "unavailable"
+    } : signal.liveness,
+    internalObserver: {
+      generatedAt: observer.generatedAt,
+      latencyMs: readiness.latencyMs,
+      status: readiness.status,
+      ok: readiness.ok === true
+    }
+  };
+}
+
+function mergeInternalObserver(liveSystems, observer) {
+  if (!observer) return liveSystems;
+  const mapping = {
+    controlCenter: { readiness: "control-readiness", liveness: "control-liveness" },
+    identity: { readiness: "identity-readiness", liveness: "identity-liveness" },
+    api: { readiness: "api-readiness", liveness: "api-liveness" },
+    hana: { readiness: "hana-health" },
+    bybit: { readiness: "markets-bybit-health" }
+  };
+  return liveSystems.map(signal => mapping[signal.id]
+    ? useInternalObserverSignal(signal, observer, mapping[signal.id])
+    : signal);
+}
+
 function parseJSON(source) {
   try { return { ok: true, value: JSON.parse(source) }; }
   catch (e) { return { ok: false, error: String(e.message || e) }; }
@@ -286,7 +360,11 @@ async function runChecks() {
   const validatorRules = validator && validator.ok &&
     validator.text.includes("duplicate registry id") &&
     validator.text.includes("public remediation execution must remain disabled");
-  const liveSystems = await Promise.all(LIVE_SYSTEMS.map(probeLiveSystem));
+  const [liveCandidates, internalObserver] = await Promise.all([
+    Promise.all(LIVE_SYSTEMS.map(probeLiveSystem)),
+    fetchInternalObserverReport()
+  ]);
+  const liveSystems = mergeInternalObserver(liveCandidates, internalObserver);
   const liveSystemsPassed = liveSystems.filter(signal => signal.ok).length;
   const checks = [
     addCheck("repo-public","Repository","Public repository reachable",repoPage.ok,"GitHub repository page returned HTTP " + repoPage.status + "."),
@@ -305,6 +383,7 @@ async function runChecks() {
 
     addCheck("history-persistence","Observability","Persistent observation history",workerSource && workerSource.ok && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list") && workerSource.text.includes("expirationTtl"),"Worker stores latest and historical reports in Cloudflare KV with bounded retention."),
     addCheck("live-probe-engine","Live systems","Live endpoint probe engine",Boolean(liveProbeSourceValid),"Six service-specific endpoints are probed in parallel with a 4.5 second timeout and redirects rejected."),
+    addCheck("internal-observer","Observability","Internal Cloudflare service observer",Boolean(internalObserver),"Service Binding diagnostics " + (internalObserver ? "were retrieved from the five production Workers." : "are currently unavailable or stale; public route probes remain visible.")),
     addCheck("legacy-actions","Delivery","Legacy GitHub Actions retired",retired,retired ? "All five retired workflow paths return HTTP 404." : "One or more legacy workflow paths remain or could not be verified."),
     addCheck("page-csp","Security","Engineering page CSP declaration",page && page.ok && /Content-Security-Policy/i.test(pageText),"Public Engineering OS source contains a CSP declaration."),
     addCheck("csp-directives","Security","Restrictive CSP directives declared",pageText.includes("form-action 'none'") && pageText.includes("frame-ancestors 'none'"),"Source declares form-action none and frame-ancestors none. Meta CSP cannot enforce frame-ancestors; response headers must do so."),
@@ -335,6 +414,14 @@ async function runChecks() {
     ok: passed === total,
     checks: checks,
     liveSystems: liveSystems,
+    internalObserver: internalObserver ? {
+      generatedAt: internalObserver.generatedAt,
+      durationMs: internalObserver.durationMs,
+      passed: internalObserver.passed,
+      failed: internalObserver.failed,
+      total: internalObserver.total,
+      checks: internalObserver.checks
+    } : null,
     files: REQUIRED.map(path => ({ path: path, ok: Boolean(files[path] && files[path].ok), status: files[path] ? files[path].status : 0 })),
     retiredWorkflowPaths: RETIRED.map(path => ({ path: path, retired: Boolean(retiredMap[path] && retiredMap[path].status === 404), status: retiredMap[path] ? retiredMap[path].status : 0 })),
     architecture: {
