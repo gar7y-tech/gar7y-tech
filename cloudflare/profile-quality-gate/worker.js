@@ -520,9 +520,9 @@ async function handle(request, env) {
         return json({ ...report, refreshThrottled: true });
       }
       if (env.HISTORY) await env.HISTORY.put("refresh-lock", new Date().toISOString(), { expirationTtl: 300 });
-      report = await saveReport(env, await runChecks());
+      report = await saveReport(env, await runChecks(env));
     } else if (!report) {
-      report = await saveReport(env, await runChecks());
+      report = await saveReport(env, await runChecks(env));
     }
     return json(report);
   }
@@ -539,7 +539,7 @@ export default {
   async scheduled(event, env, ctx) {
     ctx.waitUntil((async () => {
       try {
-        const result = await saveReport(env, await runChecks());
+        const result = await saveReport(env, await runChecks(env));
         console.log(JSON.stringify({ event: "scheduled_quality_observation", id: result.id, score: result.score, passed: result.passed, total: result.total, ok: result.ok, durationMs: result.durationMs }));
       } catch (error) { console.error("Scheduled observation failed", error && error.message || error); }
     })());
