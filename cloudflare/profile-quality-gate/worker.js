@@ -10,7 +10,8 @@ const REQUIRED = [
   "scripts/validate-observer-paths.test.mjs",
   "cloudflare/profile-quality-gate/dashboard.html",
   "cloudflare/profile-quality-gate/dashboard.css",
-  "cloudflare/profile-quality-gate/dashboard.js"
+  "cloudflare/profile-quality-gate/dashboard.js",
+  "cloudflare/profile-quality-gate/worker.js"
 ];
 const RETIRED = [
   ".github/workflows/founder-phone-gate.yml",
@@ -82,6 +83,7 @@ async function runChecks() {
   const contractTests = files["scripts/health-contracts.test.mjs"];
   const observerTests = files["scripts/validate-observer-paths.test.mjs"];
   const validator = files["scripts/validate-profile.mjs"];
+  const workerSource = files["cloudflare/profile-quality-gate/worker.js"];
   const dashboardFiles = [
     "cloudflare/profile-quality-gate/dashboard.html",
     "cloudflare/profile-quality-gate/dashboard.css",
@@ -128,6 +130,9 @@ async function runChecks() {
     addCheck("dashboard-assets","Dashboard","Control Center interface assets",dashboardReady,dashboardReady ? "HTML, CSS and JavaScript dashboard assets are available." : "One or more dashboard assets are unavailable."),
     addCheck("readme-banner","Profile","Profile identity banner",readme && readme.ok && readmeText.includes("assets/command-center.svg"),"README references the command-center identity asset."),
     addCheck("engineering-link","Profile","Engineering OS profile link",readme && readme.ok && readmeText.includes("gar7y-tech.github.io/gar7y-tech"),"README includes the public Engineering OS page."),
+    addCheck("control-center-link","Dashboard","Control Center linked from profile README",readme && readme.ok && readmeText.includes("garhy-profile-quality-gate.garhy-tech.workers.dev"),"README links to the Cloudflare-hosted Control Center."),
+    addCheck("control-center-security","Security","Control Center security headers and read-only API",workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock"),"Worker source enforces restrictive CSP headers, blocks non-GET methods and throttles live refresh."),
+    addCheck("history-persistence","Observability","Persistent observation history",workerSource && workerSource.ok && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list") && workerSource.text.includes("expirationTtl"),"Worker stores latest and historical reports in Cloudflare KV with bounded retention."),
     addCheck("legacy-actions","Delivery","Legacy GitHub Actions retired",retired,retired ? "All five retired workflow paths return HTTP 404." : "One or more legacy workflow paths remain or could not be verified."),
     addCheck("page-csp","Security","Engineering page CSP declaration",page && page.ok && /Content-Security-Policy/i.test(pageText),"Public Engineering OS source contains a CSP declaration."),
     addCheck("csp-directives","Security","Restrictive CSP directives declared",pageText.includes("form-action 'none'") && pageText.includes("frame-ancestors 'none'"),"Source declares form-action none and frame-ancestors none. Meta CSP cannot enforce frame-ancestors; response headers must do so."),
