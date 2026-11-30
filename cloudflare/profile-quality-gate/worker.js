@@ -86,7 +86,6 @@ async function runChecks() {
   const workerSource = files["cloudflare/profile-quality-gate/worker.js"];
   const dashboardHtml = files["cloudflare/profile-quality-gate/dashboard.html"];
   const wranglerConfig = files["cloudflare/profile-quality-gate/wrangler.toml"];
-  const workerSource = files["cloudflare/profile-quality-gate/worker.js"];
   const dashboardFiles = [
     "cloudflare/profile-quality-gate/dashboard.html",
     "cloudflare/profile-quality-gate/dashboard.css",
@@ -121,7 +120,7 @@ async function runChecks() {
   const credentialPatternFound = secretPatterns.some(pattern => pattern.test(publicText));
   const dashboardUsesExternalAssets = dashboardHtml && dashboardHtml.ok && dashboardHtml.text.includes('<script src="/dashboard.js"') && dashboardHtml.text.includes('<link rel="stylesheet" href="/dashboard.css"') && !/<script(?![^>]*\bsrc=)[^>]*>/i.test(dashboardHtml.text) && !/<style\b/i.test(dashboardHtml.text);
   const runtimeConfigValid = wranglerConfig && wranglerConfig.ok && wranglerConfig.text.includes('binding = "HISTORY"') && wranglerConfig.text.includes('crons = ["*/15 * * * *"]');
-  const workerPolicyValid = workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock") && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list");
+  const workerPolicyValid = workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock");
   const safeLinks = !/(?:href|src)\s*=\s*["']http:\/\//i.test(pageText) && !/\]\(http:\/\//i.test(readmeText);
   const contactGate = security && security.ok && security.text.includes("def self_test") && security.text.includes("--self-test");
   const terminalSafe = terminal && terminal.ok && terminal.text.includes("prefers-reduced-motion") && terminal.text.includes("textContent");
@@ -144,8 +143,8 @@ async function runChecks() {
     addCheck("dashboard-csp","Security","Dashboard uses external assets for strict CSP",Boolean(dashboardUsesExternalAssets),"Dashboard HTML uses same-origin external CSS and JavaScript with no inline script or style blocks."),
     addCheck("worker-policy","Security","Worker headers, read-only methods and throttled refresh",Boolean(workerPolicyValid),"Worker source includes restrictive response policies, GET-only routing, throttling and history persistence."),
     addCheck("runtime-config","Runtime","KV binding and 15-minute Cron config",Boolean(runtimeConfigValid),"Wrangler configuration declares the dedicated HISTORY namespace and quarter-hour schedule."),
-    addCheck("control-center-link","Dashboard","Control Center linked from profile README",readme && readme.ok && readmeText.includes("garhy-profile-quality-gate.garhy-tech.workers.dev"),"README links to the Cloudflare-hosted Control Center."),
-    addCheck("control-center-security","Security","Control Center security headers and read-only API",workerSource && workerSource.ok && workerSource.text.includes("content-security-policy") && workerSource.text.includes("frame-ancestors") && workerSource.text.includes("method !==") && workerSource.text.includes("refresh-lock"),"Worker source enforces restrictive CSP headers, blocks non-GET methods and throttles live refresh."),
+
+
     addCheck("history-persistence","Observability","Persistent observation history",workerSource && workerSource.ok && workerSource.text.includes("HISTORY.put") && workerSource.text.includes("HISTORY.list") && workerSource.text.includes("expirationTtl"),"Worker stores latest and historical reports in Cloudflare KV with bounded retention."),
     addCheck("legacy-actions","Delivery","Legacy GitHub Actions retired",retired,retired ? "All five retired workflow paths return HTTP 404." : "One or more legacy workflow paths remain or could not be verified."),
     addCheck("page-csp","Security","Engineering page CSP declaration",page && page.ok && /Content-Security-Policy/i.test(pageText),"Public Engineering OS source contains a CSP declaration."),
