@@ -144,6 +144,7 @@ async function runChecks() {
     addCheck("secret-patterns","Security","High-confidence credential patterns absent",!credentialPatternFound,"Public profile and dashboard surfaces are scanned for private-key headers and common API token signatures; this is not a substitute for a full secret scanner."),
     addCheck("dashboard-csp","Security","Dashboard uses external assets for strict CSP",Boolean(dashboardUsesExternalAssets),"Dashboard HTML uses same-origin external CSS and JavaScript with no inline script or style blocks."),
     addCheck("worker-policy","Security","Worker headers, read-only methods and throttled refresh",Boolean(workerPolicyValid),"Worker source includes restrictive response policies, GET-only routing, throttling and history persistence."),
+    addCheck("manual-refresh-limit","Abuse resistance","Manual refresh throttle",workerSource && workerSource.ok && workerSource.text.includes("expirationTtl: 300"),"Manual report refreshes are limited to one per five minutes; scheduled checks continue every fifteen minutes."),
     addCheck("runtime-config","Runtime","KV binding and 15-minute Cron config",Boolean(runtimeConfigValid),"Wrangler configuration declares the dedicated HISTORY namespace and quarter-hour schedule."),
     addCheck("observability-config","Observability","Logs, sampled traces and query-string redaction",Boolean(observabilityConfigValid),"Wrangler config enables Workers Logs, 10% traces, disables invocation log details and redacts query strings."),
 
@@ -260,7 +261,7 @@ async function handle(request, env) {
         report = report || await runChecks();
         return json({ ...report, refreshThrottled: true });
       }
-      if (env.HISTORY) await env.HISTORY.put("refresh-lock", new Date().toISOString(), { expirationTtl: 60 });
+      if (env.HISTORY) await env.HISTORY.put("refresh-lock", new Date().toISOString(), { expirationTtl: 300 });
       report = await saveReport(env, await runChecks());
     } else if (!report) {
       report = await saveReport(env, await runChecks());
