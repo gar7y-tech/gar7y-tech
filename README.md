@@ -73,7 +73,7 @@ A mobile-first Arabic experience built with attention to content integrity, acce
 
 ### GARHY Engineering Control Center — Cloudflare Quality Operations
 
-A read-only Cloudflare dashboard for repository integrity, profile controls, security declarations and regression-test coverage. Observations run every 15 minutes and are retained in Cloudflare KV for up to 45 days.
+A read-only Cloudflare engineering control plane with 33 evidence-based controls, six live service-readiness probes, repository and profile integrity checks, high-confidence credential-pattern scanning, runtime-policy validation, and persisted observations. Scheduled runs execute every 15 minutes and are retained in Cloudflare KV for up to 45 days. The commerce store is intentionally excluded from synthetic probes.
 
 [Open Engineering Control Center](https://garhy-profile-quality-gate.garhy-tech.workers.dev/) · [Live JSON report](https://garhy-profile-quality-gate.garhy-tech.workers.dev/report)
 
