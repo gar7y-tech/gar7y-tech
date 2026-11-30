@@ -71,6 +71,12 @@ A mobile-first Arabic experience built with attention to content integrity, acce
 
 [Open GT Amira](https://tasbih.garhy.tech/)
 
+### GARHY Engineering Control Center — Cloudflare Quality Operations
+
+A read-only Cloudflare dashboard for repository integrity, profile controls, security declarations and regression-test coverage. Observations run every 15 minutes and are retained in Cloudflare KV for up to 45 days.
+
+[Open Engineering Control Center](https://garhy-profile-quality-gate.garhy-tech.workers.dev/) · [Live JSON report](https://garhy-profile-quality-gate.garhy-tech.workers.dev/report)
+
 ### GARHY Engineering OS — Public Engineering Intelligence
 A bounded public engineering surface for deployment signals, service topology, SLO/error-budget views, impact analysis, change intelligence and deterministic diagnostics.
 
