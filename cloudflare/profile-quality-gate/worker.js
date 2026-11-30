@@ -232,7 +232,7 @@ async function fetchInternalObserverReport(env) {
         !Array.isArray(report.checks) || report.checks.length < 10 ||
         typeof report.generatedAt !== "string") return null;
     const age = Date.now() - Date.parse(report.generatedAt);
-    if (!Number.isFinite(age) || age < -30000 || age > 5 * 60 * 1000) return null;
+    if (!Number.isFinite(age) || age < -30000 || age > 8 * 60 * 1000) return null;
     return report;
   } catch (_) {
     return null;
