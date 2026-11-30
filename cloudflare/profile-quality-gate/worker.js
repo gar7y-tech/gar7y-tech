@@ -215,14 +215,13 @@ async function probeLiveSystem(contract) {
 }
 const INTERNAL_OBSERVER_URL = "https://garhy-service-observer.founder-979.workers.dev";
 
-async function fetchInternalObserverReport(env) {
-  if (!env || typeof env.OBSERVER_TOKEN !== "string" || env.OBSERVER_TOKEN.length < 32) return null;
+async function fetchInternalObserverReport() {
   try {
     const response = await fetch(INTERNAL_OBSERVER_URL + "/refresh", {
       method: "GET",
       redirect: "manual",
       cache: "no-store",
-      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.3", "authorization": "Bearer " + env.OBSERVER_TOKEN },
+      headers: { "accept": "application/json", "user-agent": "GARHY-Control-Center/2.3" },
       signal: AbortSignal.timeout(8000)
     });
     if (response.status !== 200) return null;
@@ -375,7 +374,7 @@ async function runChecks(env) {
     validator.text.includes("public remediation execution must remain disabled");
   const [liveCandidates, internalObserver] = await Promise.all([
     Promise.all(LIVE_SYSTEMS.map(probeLiveSystem)),
-    fetchInternalObserverReport(env)
+    fetchInternalObserverReport()
   ]);
   const liveSystems = mergeInternalObserver(liveCandidates, internalObserver);
   const liveSystemsPassed = liveSystems.filter(signal => signal.ok).length;
