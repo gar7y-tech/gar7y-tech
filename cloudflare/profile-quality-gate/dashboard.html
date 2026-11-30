@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b12">
+<title>GARHY TECH · Engineering Control Center</title>
+<meta name="description" content="GARHY TECH engineering quality, security and repository health control center.">
+<link rel="stylesheet" href="/dashboard.css">
+<script src="/dashboard.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="shell top">
+    <a class="brand" href="/" aria-label="GARHY TECH control center home">
+      <span class="mark" aria-hidden="true">GT</span>
+      <span><strong class="brandname">GARHY TECH</strong><small class="brandsub">ENGINEERING CONTROL CENTER</small></span>
+    </a>
+    <div class="badges"><span class="pill"><i class="dot"></i> Cloudflare Edge</span><span class="pill gold">Read only</span></div>
+  </div>
+</header>
+<main class="shell">
+  <section class="hero" id="overview">
+    <div>
+      <div class="eyebrow">OPERATIONS / QUALITY / SECURITY</div>
+      <h1>Engineering control.<br><span>Verified by evidence.</span></h1>
+      <p class="intro">A read-only engineering control plane for the GARHY TECH public profile repository. It validates source integrity, profile contracts, security declarations and regression-test coverage without changing production systems.</p>
+      <div class="meta"><span class="pill">Repository · gar7y-tech/gar7y-tech</span><span class="pill">Branch · main</span><span class="pill">15-minute observation</span></div>
+    </div>
+    <aside class="scorebox" aria-label="Latest quality score">
+      <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="Quality score">
+        <circle class="track" cx="60" cy="60" r="50"></circle><circle id="ring" class="progress" cx="60" cy="60" r="50"></circle>
+      </svg>
+      <div class="score"><strong id="score">—</strong><small>QUALITY SCORE</small><div class="state" id="state">LOADING</div><small id="scoremeta">Waiting for report</small></div>
+    </aside>
+  </section>
+  <div class="toolbar"><div class="muted" id="updated">Loading latest observation…</div><div class="actions"><button class="btn" id="refresh" type="button">↻ RUN LIVE CHECK</button><a class="btn secondary" href="/report">JSON REPORT ↗</a></div></div>
+  <nav class="nav" aria-label="Dashboard navigation"><a href="#overview">Overview</a><a href="#checks">Quality checks</a><a href="#history">History</a><a href="#runtime">Runtime</a></nav>
+  <section class="kpis" aria-label="Key indicators">
+    <article class="kpi"><div class="klabel">Passed checks</div><div class="kvalue" id="passed">—</div><div class="knote">Verified controls</div></article>
+    <article class="kpi"><div class="klabel">Failed checks</div><div class="kvalue" id="failed">—</div><div class="knote">Items requiring review</div></article>
+    <article class="kpi"><div class="klabel">Execution time</div><div class="kvalue" id="duration">—</div><div class="knote">Latest observation</div></article>
+    <article class="kpi"><div class="klabel">Stored runs</div><div class="kvalue" id="historycount">—</div><div class="knote">45-day retention window</div></article>
+  </section>
+  <section class="section" id="checks">
+    <div class="sectionhead"><div><h2>Quality & security controls</h2><p>Evidence-backed checks from the current public repository snapshot.</p></div><span class="tag" id="checkcount">— CONTROLS</span></div>
+    <div id="checksgrid" class="checks"><div class="panel loading">Loading checks…</div></div>
+  </section>
+  <section class="section lower" id="history">
+    <div><div class="sectionhead"><div><h2>Observation history</h2><p>Saved reports from Cloudflare KV.</p></div><span class="tag">45-DAY RETENTION</span></div>
+      <div class="panel chartpanel"><svg id="chart" class="chart" viewBox="0 0 640 155" role="img" aria-label="Recent quality scores"><text x="20" y="80" fill="#8799aa" font-size="12">Waiting for observation history…</text></svg><div class="legend"><span>OLDER ← RUNS → LATEST</span><span id="historysummary">No history loaded</span></div></div>
+    </div>
+    <div><div class="sectionhead"><div><h2>Recent runs</h2><p>Latest saved observations.</p></div></div><div class="panel" id="activity"><div class="loading">Loading history…</div></div></div>
+  </section>
+  <section class="section" id="runtime">
+    <div class="sectionhead"><div><h2>Runtime & governance</h2><p>Deployment configuration and safety boundaries.</p></div><span class="tag">CONTROL PLANE</span></div>
+    <div class="panel details">
+      <div class="drow"><span>Platform</span><span>Cloudflare Workers</span></div>
+      <div class="drow"><span>Execution mode</span><span>Read-only</span></div>
+      <div class="drow"><span>Schedule</span><span>Every 15 minutes</span></div>
+      <div class="drow"><span>Repository</span><span>gar7y-tech/gar7y-tech</span></div>
+      <div class="drow"><span>History storage</span><span>Cloudflare KV · 45 days</span></div>
+      <div class="drow"><span>Privileged operations</span><span>Not exposed</span></div>
+    </div>
+  </section>
+</main>
+<footer><div class="shell foot"><strong>GARHY TECH // ENGINEERING INTELLIGENCE</strong><span>Evidence first · Least privilege · Human-controlled production</span><span><a href="https://github.com/gar7y-tech/gar7y-tech">GitHub source ↗</a> · <a href="https://gar7y-tech.github.io/gar7y-tech/">Engineering OS ↗</a></span></div></footer>
+</body>
+</html>
