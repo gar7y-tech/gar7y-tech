@@ -113,11 +113,13 @@ function safeBodyDetails(kind, text) {
     state: typeof body.status === "string" ? body.status : null,
     discoveryAvailable: typeof body.discoveryAvailable === "boolean" ? body.discoveryAvailable : null,
     issuerMatches: typeof body.issuerMatches === "boolean" ? body.issuerMatches : null,
-    asymmetricVerificationKeys: Number.isSafeInteger(body.asymmetricVerificationKeys) ? body.asymmetricVerificationKeys : null
+    asymmetricVerificationKeys: Number.isSafeInteger(body.asymmetricVerificationKeys) ? body.asymmetricVerificationKeys : null,
+    providerDiagnostics: body.providerDiagnostics && typeof body.providerDiagnostics === "object" ? body.providerDiagnostics : null
   };
   if (kind === "ready") return {
     service: typeof body.service === "string" ? body.service : null,
     state: typeof body.status === "string" ? body.status : null,
+    jwksDiagnostics: body.jwksDiagnostics && typeof body.jwksDiagnostics === "object" ? body.jwksDiagnostics : null,
     dependencies: body.dependencies && typeof body.dependencies === "object" ? body.dependencies : null
   };
   if (kind === "hana") return {
