@@ -253,13 +253,20 @@ function useInternalObserverSignal(signal, observer, mapping) {
     readiness.diagnostics.accountFrozen === true &&
     readiness.diagnostics.bybitConfigured === false &&
     readiness.diagnostics.sessionStoreReady === false;
+  const supabaseDiagnostics = (signal.id === "identity" || signal.id === "api") ? {
+    discovery: lookup.discovery ? { status: lookup.discovery.status, ok: lookup.discovery.ok, error: lookup.discovery.error || null } : null,
+    jwks: lookup.jwks ? { status: lookup.jwks.status, ok: lookup.jwks.ok, error: lookup.jwks.error || null } : null
+  } : null;
   const details = [
     readiness.detail || "Internal service binding probe completed.",
     liveness ? "Liveness " + (liveness.ok ? "PASS" : "FAIL") + " · HTTP " + liveness.status : null,
+    supabaseDiagnostics ? "Supabase Discovery HTTP " + (supabaseDiagnostics.discovery?.status ?? "unknown") + " · JWKS HTTP " + (supabaseDiagnostics.jwks?.status ?? "unknown") : null,
     policyHold ? "POLICY HOLD · account frozen · Bybit credentials and session store not configured" : null,
     publicAccess ? "Public route protected by Access · HTTP " + publicAccess.status + " → " + (publicAccess.redirectHost || "protected host") : null,
     "Internal service binding"
   ].filter(Boolean).join(" · ");
+  const diagnostics = readiness.diagnostics || signal.diagnostics;
+  if (supabaseDiagnostics) diagnostics.supabase = supabaseDiagnostics;
   return {
     ...signal,
     ok,
@@ -268,7 +275,7 @@ function useInternalObserverSignal(signal, observer, mapping) {
     location: null,
     publicAccess,
     policyHold,
-    diagnostics: readiness.diagnostics || signal.diagnostics,
+    diagnostics,
     liveness: liveness ? {
       url: liveness.url,
       status: liveness.status,
