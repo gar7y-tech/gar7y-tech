@@ -246,9 +246,18 @@ function useInternalObserverSignal(signal, observer, mapping) {
   const liveness = mapping.liveness ? lookup[mapping.liveness] : null;
   const status = Number.isInteger(readiness.status) ? readiness.status : 0;
   const ok = readiness.ok === true;
+  const publicAccess = signal.status >= 300 && signal.status < 400
+    ? { status: signal.status, redirectHost: signal.location && signal.location.host || null, redirectPath: signal.location && signal.location.path || null }
+    : null;
+  const policyHold = signal.id === "bybit" && readiness.diagnostics &&
+    readiness.diagnostics.accountFrozen === true &&
+    readiness.diagnostics.bybitConfigured === false &&
+    readiness.diagnostics.sessionStoreReady === false;
   const details = [
     readiness.detail || "Internal service binding probe completed.",
     liveness ? "Liveness " + (liveness.ok ? "PASS" : "FAIL") + " · HTTP " + liveness.status : null,
+    policyHold ? "POLICY HOLD · account frozen · Bybit credentials and session store not configured" : null,
+    publicAccess ? "Public route protected by Access · HTTP " + publicAccess.status + " → " + (publicAccess.redirectHost || "protected host") : null,
     "Internal service binding"
   ].filter(Boolean).join(" · ");
   return {
@@ -256,6 +265,9 @@ function useInternalObserverSignal(signal, observer, mapping) {
     ok,
     status,
     detail: details,
+    location: null,
+    publicAccess,
+    policyHold,
     diagnostics: readiness.diagnostics || signal.diagnostics,
     liveness: liveness ? {
       url: liveness.url,
