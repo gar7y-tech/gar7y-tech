@@ -13,6 +13,11 @@
 [![HΛW¥A STORE](https://img.shields.io/badge/HΛW¥A_STORE-Commerce-ff6a00?style=for-the-badge&logo=shopify&logoColor=ffffff)](https://dub.sh/HAWYA.STORE)
 [![HANA AI](https://img.shields.io/badge/HANA_AI-Product-111111?style=for-the-badge&logo=openai&logoColor=ffffff)](https://garhy.ai)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-ff6a00?style=for-the-badge&logo=linkedin&logoColor=ffffff)](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
+[![WhatsApp Oman](https://img.shields.io/badge/WhatsApp-Oman-ff6a00?style=for-the-badge&logo=whatsapp&logoColor=ffffff)](https://wa.me/96872805156)
+[![WhatsApp Egypt](https://img.shields.io/badge/WhatsApp-Egypt-ff6a00?style=for-the-badge&logo=whatsapp&logoColor=ffffff)](https://wa.me/201222339088)
+[![Instagram](https://img.shields.io/badge/Instagram-7AWYA.APIs-ff6a00?style=for-the-badge&logo=instagram&logoColor=ffffff)](https://www.instagram.com/7AWYA.APIs/)
+[![Facebook](https://img.shields.io/badge/Facebook-7AWYA.API-ff6a00?style=for-the-badge&logo=facebook&logoColor=ffffff)](https://www.facebook.com/7AWYA.API/)
+[![GitHub](https://img.shields.io/badge/GitHub-gar7y--tech-ff6a00?style=for-the-badge&logo=github&logoColor=ffffff)](https://github.com/gar7y-tech)
 
 </div>
 
