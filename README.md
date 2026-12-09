@@ -1,142 +1,86 @@
 <div align="center">
 
-<img src="./assets/command-center.svg" alt="Ahmed El Garhy — animated GARHY TECH security engineering console" width="100%" />
+<img src="./assets/command-center.svg" alt="Ahmed Atef El Garhy — animated GARHY TECH product and engineering profile" width="100%" />
 
-# Ahmed El Garhy
+# Ahmed Atef El Garhy
 
-### Founder @ GARHY TECH · Software & AI Systems Engineer
+### Founder & Independent Product Builder
 
-**Security-minded Engineering · Application Security · Cloud & DevSecOps · AI Systems · Automation**
+**E-commerce · Software · APIs & MCP · AI Workflows · Platform Operations**
 
-[![Website](https://img.shields.io/badge/GARHY_TECH-garhy.tech-111827?style=for-the-badge)](https://garhy.tech)
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-Ahmed_El_Garhy-0A66C2?style=for-the-badge&logo=linkedin)](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
-[![Email](https://img.shields.io/badge/Contact-founder%40garhy.tech-111827?style=for-the-badge)](mailto:founder@garhy.tech)
-[![GitHub](https://img.shields.io/badge/GitHub-gar7y--tech-181717?style=for-the-badge&logo=github)](https://github.com/gar7y-tech)
-
-**Egypt · Building across software, AI, infrastructure and security**
+[![Portfolio](https://img.shields.io/badge/Portfolio-View_Profile-ff6a00?style=for-the-badge&logo=readme&logoColor=ffffff)](https://garhy.tech/ahmed-elgarhy)
+[![GARHY TECH](https://img.shields.io/badge/GARHY_TECH-Platform-111111?style=for-the-badge&logo=cloudflare&logoColor=ff6a00)](https://garhy.tech)
+[![HΛW¥A STORE](https://img.shields.io/badge/HΛW¥A_STORE-Commerce-ff6a00?style=for-the-badge&logo=shopify&logoColor=ffffff)](https://dub.sh/HAWYA.STORE)
+[![HANA AI](https://img.shields.io/badge/HANA_AI-Product-111111?style=for-the-badge&logo=openai&logoColor=ffffff)](https://garhy.ai)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-ff6a00?style=for-the-badge&logo=linkedin&logoColor=ffffff)](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
+[![WhatsApp Oman](https://img.shields.io/badge/WhatsApp-Oman-ff6a00?style=for-the-badge&logo=whatsapp&logoColor=ffffff)](https://wa.me/96872805156)
+[![WhatsApp Egypt](https://img.shields.io/badge/WhatsApp-Egypt-ff6a00?style=for-the-badge&logo=whatsapp&logoColor=ffffff)](https://wa.me/201222339088)
+[![Instagram](https://img.shields.io/badge/Instagram-7AWYA.APIs-ff6a00?style=for-the-badge&logo=instagram&logoColor=ffffff)](https://www.instagram.com/7AWYA.APIs/)
+[![Facebook](https://img.shields.io/badge/Facebook-7AWYA.API-ff6a00?style=for-the-badge&logo=facebook&logoColor=ffffff)](https://www.facebook.com/7AWYA.API/)
+[![GitHub](https://img.shields.io/badge/GitHub-gar7y--tech-ff6a00?style=for-the-badge&logo=github&logoColor=ffffff)](https://github.com/gar7y-tech)
 
 </div>
 
 ---
 
-> **Think like an adversary. Build like a defender. Verify like an auditor.**
+> **Build with purpose. Integrate with care. Verify what matters.**
 
-I build software systems where security, reliability and operational clarity are part of the architecture—not an afterthought. My work spans product engineering, AI-enabled workflows, platform infrastructure, API integrations and defensive security practices.
+I develop digital products across commerce, software, AI-enabled workflows and platform operations. I am interested in the point where business needs meet practical technology: improving discovery, connecting services, reducing repetitive work and making digital experiences easier to use.
 
-The interface is dark. The engineering is evidence-driven.
+I currently build much of this work independently. I continue to learn through hands-on development and value experienced collaborators, direct feedback and strong teams. My priority is sustainable value and useful products; commercial results should follow the value delivered.
 
-## 01 // SECURITY & ENGINEERING
+## Selected projects
 
-| Domain | Engineering focus |
-|---|---|
-| **Application Security** | Secure-by-design product development, input validation, session boundaries, access control and security testing |
-| **API & Identity Security** | Authentication and authorization boundaries, least privilege, token hygiene, API contracts and integration controls |
-| **Cloud & Infrastructure** | Cloudflare, AWS, Linux, deployment hardening, configuration discipline and operational visibility |
-| **DevSecOps** | CI/CD guardrails, automated quality gates, dependency awareness, release controls and traceable changes |
-| **AI Systems** | Tool-using agents, workflow orchestration, structured outputs and human-governed execution |
-| **Reliability Engineering** | Observability, health checks, performance measurement, incident readiness and regression testing |
+| Project | Focus | Current stage |
+|---|---|---|
+| **HΛW¥A STORE** | E-commerce, marketplace experience, catalogue and supplier workflows | Active development |
+| **HANA AI Pro** | Coding, debugging, architecture and technical assistance | Public product surface; advanced workflows in development |
+| **GARHY TECH Platform** | Shared platform capabilities, identity, APIs and operations | Iterative development; some dependencies remain in readiness work |
+| **وِرد أميرة · Wird Amira** | Arabic-first Islamic app for Quran-related journeys, adhkar and remembrance | Early public experience; roadmap in progress |
 
-Security work is performed within owned or explicitly authorized environments. Public claims stay tied to verifiable implementation; no invented certifications, titles or access claims.
+- [HΛW¥A STORE](https://dub.sh/HAWYA.STORE)
+- [HANA AI Pro](https://garhy.ai)
+- [GARHY TECH](https://garhy.tech)
+- [وِرد أميرة](https://tasbih.garhy.tech/tasbih/)
+- [Live engineering quality and service-readiness report](https://garhy-profile-quality-gate.garhy-tech.workers.dev/report)
 
-## 02 // TECHNICAL SURFACE
+## APIs, MCP and tool workflows
 
-**Software & product engineering**
+My current direction includes API integration, MCP-style tool interfaces, AI assistants and controlled automation. Planned HANA workstreams include:
 
-Application architecture · Responsive interfaces · Product development · Maintainable code
+- **HANA Market:** guided product discovery and catalogue assistance inside HΛW¥A STORE.
+- **HANA Developer:** a private, permission-scoped assistant for approved developer workflows and authorised API/tool operations.
+- **HANA Islamic:** a source-aware assistant planned for Wird Amira, with references to trusted sources and clear limits around personal fatwas.
 
-**Platform & integration engineering**
+External marketplace integrations, including any bol.com connection, depend on approved partner access and are not represented as live until implemented and verified.
 
-APIs · Service integrations · Automation · Cloud infrastructure · Deployment workflows
+## Engineering approach
 
-**Security & reliability practices**
+- Understand the system, trust boundaries and dependencies before changing it.
+- Keep credentials server-side and use scoped access.
+- Prefer explicit API contracts and maintainable integration boundaries.
+- Add repeatable tests and release checks where the environment supports them.
+- Distinguish current production behaviour from previews, roadmap items and unresolved dependencies.
+- Keep consequential actions auditable and subject to appropriate human review.
 
-Application security · Access control · Least privilege · Secure delivery · Observability · Regression testing
+The public engineering profile is a selective view of my work. Private repositories and client-specific material are intentionally not exposed here.
 
-The profile emphasizes engineering domains and practices rather than listing unverified certifications, tool fluency or security job titles.
+## A project dedicated to Amira
 
-## 03 // SYSTEMS BUILT
+وِرد أميرة is being developed as a non-profit sadaqah jariyah project in memory of my late young cousin Amira, who shared the original vision behind our early digital projects. My commitment is to keep it free for life, without advertising or mandatory account registration. The roadmap includes verified Quran text and tafsir, recitations, prayer-time features, children's Quran learning, stories of the Prophets, adhkar and a source-aware Islamic assistant. These are development plans, not claims that every feature is already available.
 
-### GARHY TECH — Platform & Product Engineering
-Corporate platform and a portfolio of independent digital products, with shared engineering foundations where explicit service contracts exist.
+## Collaboration
 
-[Corporate platform](https://garhy.tech) · [Control Center](https://app.garhy.tech) · [Store](https://store.garhy.tech)
+I welcome conversations around e-commerce, platform operations, product development, APIs, automation and AI workflows. I am open to opportunities in Europe or other markets; the right starting point is wherever the strongest genuine fit and partnership exist.
 
-### GARHY AI / HANA — AI & Automation
-AI-powered software and workflow automation, integrating model capabilities with practical application journeys.
-
-[Repository](https://github.com/gar7y-tech/garhy-gpt-oss-cloud) · [Application](https://garhy.ai)
-
-### GT Amira / وِرد أميرة — Arabic-first PWA
-A mobile-first Arabic experience built with attention to content integrity, accessibility, offline behavior and careful handling of its original identity assets.
-
-[Open GT Amira](https://tasbih.garhy.tech/)
-
-### GARHY Engineering Control Center — Cloudflare Quality Operations
-
-A read-only Cloudflare engineering control plane with 33 evidence-based controls, six live service-readiness probes, repository and profile integrity checks, high-confidence credential-pattern scanning, runtime-policy validation, and persisted observations. Scheduled runs execute every 15 minutes and are retained in Cloudflare KV for up to 45 days. The commerce store is intentionally excluded from synthetic probes.
-
-[Open Engineering Control Center](https://garhy-profile-quality-gate.garhy-tech.workers.dev/) · [Live JSON report](https://garhy-profile-quality-gate.garhy-tech.workers.dev/report)
-
-### GARHY Engineering OS — Public Engineering Intelligence
-A bounded public engineering surface for deployment signals, service topology, SLO/error-budget views, impact analysis, change intelligence and deterministic diagnostics.
-
-[Open Engineering OS](https://gar7y-tech.github.io/gar7y-tech/)
-
-## 04 // OPERATING DOCTRINE
-
-    [01] MAP THE SYSTEM       -> understand assets, trust boundaries and dependencies
-    [02] DEFINE THE THREAT    -> identify realistic failure and abuse paths
-    [03] REDUCE THE SURFACE   -> least privilege, explicit contracts, minimal exposure
-    [04] AUTOMATE THE CHECKS  -> tests, policy gates and repeatable verification
-    [05] OBSERVE THE RESULT   -> measure runtime behavior, not assumptions
-    [06] SHIP WITH CONTROL    -> review, staged delivery, rollback and accountability
-
-- Architecture before unnecessary coupling.
-- Explicit trust boundaries over implicit assumptions.
-- Defense in depth over a single security control.
-- Reproducible tests over manual confidence.
-- Measured production behavior over vanity scores.
-- Privileged operations remain bounded, auditable and human-controlled.
-
-## 05 // SECURITY OPERATING PRINCIPLES
-
-- Work only within owned or explicitly authorized environments.
-- Start with assets, trust boundaries and realistic threat scenarios.
-- Prefer least privilege, explicit contracts and minimal exposure.
-- Automate repeatable checks and preserve evidence for changes.
-- Measure runtime behavior rather than relying on marketing claims.
-- Keep privileged actions bounded, reviewable and auditable.
-
-## 06 // GITHUB SIGNAL
-
-<div align="center">
-
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=gar7y-tech&show_icons=true&hide_border=true&bg_color=00000000&include_all_commits=true&rank_icon=github&title_color=59e6ee&text_color=9fb0c0&icon_color=ff5574" alt="GitHub contribution and repository statistics" />
-
-<img height="165" src="https://streak-stats.demolab.com?user=gar7y-tech&hide_border=true&background=00000000&ring=ff5574&fire=59e6ee&currStreakLabel=59e6ee&sideLabels=9fb0c0&dates=718698" alt="GitHub contribution streak" />
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=gar7y-tech&bg_color=00000000&color=9fb0c0&line=59e6ee&point=ff5574&area=true&hide_border=true" alt="GitHub activity graph" width="100%" />
-
-</div>
-
-## 07 // CONTACT
-
-**Ahmed El Garhy**  
-Founder · GARHY TECH  
-Software & AI Systems Engineering · Security-minded Development
-
-- Email: [founder@garhy.tech](mailto:founder@garhy.tech)
-- LinkedIn: [Ahmed El Garhy](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431)
-- GitHub: [github.com/gar7y-tech](https://github.com/gar7y-tech)
-- Website: [garhy.tech](https://garhy.tech)
-- Founder profile: [garhy.tech/ahmed-elgarhy](https://garhy.tech/ahmed-elgarhy)
+I do not expect to build something meaningful alone. I respect experienced teams, want to learn from people with deeper expertise and aim to contribute through practical execution, consistency and openness to feedback.
 
 ---
 
 <div align="center">
 
-**BUILD QUIETLY. SECURE BY DESIGN. VERIFY EVERYTHING.**
+**Ahmed Atef El Garhy**
 
-GARHY TECH // ENGINEERING INTELLIGENCE
+[Portfolio](https://garhy.tech/ahmed-elgarhy) · [LinkedIn](https://www.linkedin.com/in/ahmed-el-garhy-a9b321431) · [GitHub](https://github.com/gar7y-tech) · [Email](mailto:founder@garhy.tech)
 
 </div>
