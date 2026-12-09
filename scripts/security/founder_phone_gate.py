@@ -15,7 +15,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FOUNDER = "Ahmed Atef Ali Salem El Garhy"
-ALLOWED_DIGITS = frozenset({"01222339088", "201222339088"})
+ALLOWED_DIGITS = frozenset({"01222339088", "201222339088", "96872805156"})
 TEXT_EXTENSIONS = frozenset({
     ".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".vue", ".svelte",
     ".html", ".htm", ".css", ".scss", ".md", ".mdx", ".txt", ".json",
@@ -100,6 +100,7 @@ def self_test() -> None:
         "01222339088", "+201222339088", "+20 122 233 9088",
         "201222339088", "tel:+201222339088",
         "https://wa.me/201222339088",
+        "+968 7280 5156", "96872805156", "https://wa.me/96872805156",
     ]
     local_other = "".join(map(str, (7, 6, 6, 4, 2, 6, 8, 8)))
     egypt_other = "".join(map(str, (0, 1, 0, 1, 2, 0, 6, 4, 3, 3, 4)))
@@ -145,7 +146,7 @@ def main() -> int:
             print(f"SCAN ERROR: {rel}: {type(exc).__name__}")
     print(f"Source contact audit: {scanned} text files checked, {findings} policy violations, {errors} scan errors")
     if findings or errors:
-        print("Blocked: GARHY TECH has exactly one authorized corporate phone: +201222339088.")
+        print("Blocked: GARHY TECH has a phone number that is not in the approved founder contact allowlist.")
         return 1
     return 0
 
