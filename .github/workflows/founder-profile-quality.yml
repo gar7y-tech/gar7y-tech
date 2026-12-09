@@ -1,0 +1,41 @@
+name: Founder profile quality
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - feat/ahmed-profile-orange-portfolio-20261209
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: founder-profile-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  profile-integrity:
+    name: Contact policy and profile integrity
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout exact triggering commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init .
+          git remote add origin "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}.git"
+          git fetch --no-tags --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
+
+      - name: Test approved and blocked contact formats
+        run: python3 scripts/security/founder_phone_gate.py --self-test
+
+      - name: Scan tracked text files for non-approved phone numbers
+        run: python3 scripts/security/founder_phone_gate.py
+
+      - name: Validate public profile and governance contracts
+        run: node scripts/validate-profile.mjs
