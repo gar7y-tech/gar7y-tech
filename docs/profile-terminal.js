@@ -13,11 +13,11 @@
   const sequence = [
     { prompt: "$", text: "whoami --scope=professional", kind: "command" },
     { prompt: ">", text: "Ahmed El Garhy // Founder @ GARHY TECH", kind: "result" },
-    { prompt: "$", text: "security.posture --mode=defensive", kind: "command" },
-    { prompt: ">", text: "least privilege :: defense in depth :: verification", kind: "result" },
-    { prompt: "$", text: "map trust-boundaries --target=owned-systems", kind: "command" },
-    { prompt: ">", text: "identity / APIs / cloud / deployment / observability", kind: "result" },
-    { prompt: "$", text: "while (systems.live) { observe(); test(); improve(); }", kind: "command" }
+    { prompt: "$", text: "inspect trust-boundaries --scope=owned-systems", kind: "command" },
+    { prompt: ">", text: "scoped access :: server-side keys :: human approval", kind: "result" },
+    { prompt: "$", text: "integrations.review --mode=least-privilege", kind: "command" },
+    { prompt: ">", text: "identity / APIs / sessions / deployment / observability", kind: "result" },
+    { prompt: "$", text: "release.verify --evidence=required", kind: "command" }
   ];
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
