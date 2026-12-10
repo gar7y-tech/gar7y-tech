@@ -6,7 +6,7 @@ export const SERVICE_HEALTH=Object.freeze({
   identity:{url:'https://id.garhy.tech/readyz',kind:'identity',service:'garhy-id'},
   api:{url:'https://api.garhy.tech/readyz',kind:'ready',service:'garhy-api'},
   hana:{url:'https://garhy.ai/api/health',kind:'hana'},
-  bybit:{url:'https://crypto.garhy.tech/api/bybit?action=health',kind:'crypto'},
+  bybit:{url:'https://markets.garhy.ai/api/bybit?action=health',kind:'crypto'},
 });
 
 export function healthMatches(contract,status,body) {
