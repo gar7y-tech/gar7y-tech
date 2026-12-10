@@ -171,7 +171,7 @@ async function probeLiveSystem(contract) {
       const value = body.ok ? body.value : null;
       if (contract.kind === "hana") ready = Boolean(value && value.ok === true);
       else if (contract.kind === "crypto") ready = Boolean(value && value.controlReady === true && value.bybitConfigured === true && value.sessionStoreReady === true);
-      else if (contract.kind === "identity") ready = Boolean(value && value.status === "ready" && value.service === contract.service && value.issuer === "https://zuvcvsrmrhgybgwkuvfo.supabase.co/auth/v1" && value.issuerMatches === true && Number.isSafeInteger(value.asymmetricVerificationKeys) && value.asymmetricVerificationKeys > 0);
+      else if (contract.kind === "identity") ready = Boolean(value && value.status === "ready" && value.service === contract.service && value.issuer === "https://uogjtebmwlholssfejnm.supabase.co/auth/v1" && value.issuerMatches === true && Number.isSafeInteger(value.asymmetricVerificationKeys) && value.asymmetricVerificationKeys > 0);
       else if (contract.kind === "ready") ready = Boolean(value && value.status === "ready" && value.service === contract.service);
       diagnostics = safeBodyDetails(contract.kind, text);
       reason = ready ? "HTTP 200 · service-specific readiness contract passed" : "HTTP 200 · response did not satisfy readiness contract";
