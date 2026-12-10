@@ -19,7 +19,7 @@ export function healthMatches(contract,status,body) {
   if(contract.kind==='hana') return body.ok===true;
   if(contract.kind==='crypto') return body.controlReady===true&&body.bybitConfigured===true&&body.sessionStoreReady===true;
   if(body.status!=='ready'||body.service!==contract.service) return false;
-  if(contract.kind==='identity') return body.issuer==='https://zuvcvsrmrhgybgwkuvfo.supabase.co/auth/v1'&&body.issuerMatches===true&&Number.isSafeInteger(body.asymmetricVerificationKeys)&&body.asymmetricVerificationKeys>0;
+  if(contract.kind==='identity') return body.issuer==='https://uogjtebmwlholssfejnm.supabase.co/auth/v1'&&body.issuerMatches===true&&Number.isSafeInteger(body.asymmetricVerificationKeys)&&body.asymmetricVerificationKeys>0;
   return contract.kind==='ready';
 }
 
